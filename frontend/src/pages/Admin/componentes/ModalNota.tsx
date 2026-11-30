@@ -36,16 +36,30 @@ function erroNumero(numero: string) {
 }
 
 function erroLink(link: string) {
-    if (!link.trim()) return "";
+    const texto = link.trim();
 
-    try {
-        const endereco = new URL(link.trim());
-        if (endereco.protocol === "http:" || endereco.protocol === "https:") return "";
-    } catch {
-        // cai no aviso abaixo
+    if (!texto) {
+        return "Informe o caminho do PDF.";
     }
 
-    return "Informe um link válido, começando com http:// ou https://.";
+    if (texto === "/notas/nota-demonstrativa.pdf") {
+        return "";
+    }
+
+    try {
+        const endereco = new URL(texto);
+
+        if (
+            endereco.protocol === "http:" ||
+            endereco.protocol === "https:"
+        ) {
+            return "";
+        }
+    } catch {
+        // Mostra o aviso abaixo.
+    }
+
+    return "Informe um link HTTP/HTTPS válido ou o caminho do PDF demonstrativo.";
 }
 
 function ModalNota({ modo, aoFechar, aoSalvar }: ModalNotaProps) {
@@ -116,7 +130,7 @@ function ModalNota({ modo, aoFechar, aoSalvar }: ModalNotaProps) {
                     ) : (
                         <>
                             <h2 id="titulo-janela-nota">Link da nota {modo.nota.numero}</h2>
-                            <p>Cole o endereço do PDF da nota no Emitte. Deixe vazio para apagar o link.</p>
+                            <p>Informe o caminho do PDF demonstrativo ou um link externo válido.</p>
                         </>
                     )}
                 </div>
@@ -162,10 +176,10 @@ function ModalNota({ modo, aoFechar, aoSalvar }: ModalNotaProps) {
                         Link do PDF no Emitte {modo.tipo === "emitir" && <span className="dica">(opcional)</span>}
                     </span>
                     <input
-                        type="url"
+                        type="text"
                         value={link}
                         onChange={(evento) => setLink(evento.target.value)}
-                        placeholder="https://..."
+                        placeholder="/notas/nota-demonstrativa.pdf"
                         maxLength={500}
                         autoFocus={modo.tipo === "link"}
                         aria-invalid={avisoLink ? true : undefined}
