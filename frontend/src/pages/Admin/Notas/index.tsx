@@ -58,8 +58,7 @@ function ordenar(lista: NotaFiscal[], ordem: Ordem) {
     }
 }
 
-// Tabela de notas fiscais. A nota é emitida no Emitte; aqui ficam os dados,
-// o status e o link do PDF. Para registrar uma nota nova: tela de Vendas.
+// Tabela de notas demonstrativas geradas automaticamente quando uma venda é registrada.
 function Notas() {
     const [notas, setNotas] = useState<NotaFiscal[]>([]);
     const [carregando, setCarregando] = useState(true);
@@ -315,7 +314,7 @@ function Notas() {
 
             {notaEditando && (
                 <ModalNota
-                    modo={{ tipo: "link", nota: notaEditando }}
+                    nota={notaEditando}
                     aoFechar={() => setNotaEditando(null)}
                     aoSalvar={carregar}
                 />

@@ -102,7 +102,7 @@ Landing page confiável e catálogo aberto a qualquer pessoa
 Carrinho e pedido pelo site, com data de retirada
 
 📦 **Gestão**<br>
-Painel com pedidos, estoque, vendas, notas fiscais e usuários
+Painel com pedidos, estoque, vendas, notas demonstrativas e usuários
 
 </td>
 </tr>
@@ -120,7 +120,7 @@ Entregar um sistema **profissional, confiável e fácil de usar** que:
 1. **Divulgue** a empresa e os produtos na internet, com os dados oficiais (CNPJ, endereço, WhatsApp, horário);
 2. **Receba pedidos** sem depender de mensagens soltas no WhatsApp;
 3. **Controle o estoque** com histórico de cada entrada e saída (quem fez, quando, por quê e de qual pedido);
-4. **Organize o ciclo comercial** inteiro: pedido → venda → nota fiscal;
+4. **Organize o ciclo comercial** inteiro: pedido → venda → nota demonstrativa gerada automaticamente;
 5. Seja **seguro** desde a base: senhas criptografadas, permissões conferidas no servidor e validação de todos os dados.
 
 <a id="problema"></a>
@@ -711,7 +711,7 @@ Corpo de `POST /pedidos`:
 </details>
 
 <details>
-<summary><b>🧭 Painel, 💰 Vendas, 🧾 Notas e 📊 Estoque</b> (13, todas só para administrador)</summary>
+<summary><b>🧭 Painel, 💰 Vendas, 🧾 Notas e 📊 Estoque</b> (12, todas só para administrador)</summary>
 
 <br>
 
@@ -719,10 +719,9 @@ Corpo de `POST /pedidos`:
 |:------:|------|-----------|
 | 🟢 `GET` | `/admin/resumo` | `{ pendentes, retirar_hoje, limite_estoque_baixo, estoque_baixo[], vendas_mes }` |
 | 🟢 `GET` | `/admin/usuarios` | Usuários sem senha, com `total_pedidos` e `total_comprado` |
-| 🟢 `GET` | `/vendas` | Vendas com cliente, quantidade e nota emitida (`null` = sem nota) |
+| 🟢 `GET` | `/vendas` | Vendas com cliente, quantidade e nota demonstrativa vinculada |
 | 🔵 `POST` | `/vendas` | Registrar venda de um pedido entregue antigo; a nota demonstrativa é criada automaticamente na mesma transação |
 | 🟢 `GET` | `/notas` | Notas com venda, pedido e cliente |
-| 🔵 `POST` | `/notas` | `{ venda_id, numero, natureza_operacao?, link_pdf? }` → `201` |
 | 🟠 `PATCH` | `/notas/:id/link` | Trocar o link do PDF por um caminho local permitido ou uma URL HTTP/HTTPS |
 | 🟠 `PATCH` | `/notas/:id/cancelar` | Rota histórica; notas demonstrativas emitidas não podem ser canceladas nesta versão (`409`) |
 | 🟢 `GET` | `/estoque` | Saldo de todos os produtos |
@@ -802,10 +801,10 @@ Capturas com os dados do `seed.sql` (todas em [`docs/prints/`](docs/prints)).
 </tr>
 <tr>
 <td align="center"><img src="docs/prints/08-movimentacoes.png" alt="Movimentações"><br><sub><b>Movimentações</b>: quem, quando, por quê e de qual pedido</sub></td>
-<td align="center"><img src="docs/prints/09-vendas.png" alt="Vendas"><br><sub><b>Vendas</b>: total, média e "Emitir nota"</sub></td>
+<td align="center"><img src="docs/prints/09-vendas.png" alt="Vendas"><br><sub><b>Vendas</b>: total, média e notas demonstrativas vinculadas automaticamente</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/prints/10-notas.png" alt="Notas fiscais"><br><sub><b>Notas fiscais</b>: status e link do PDF no Emitte</sub></td>
+<td align="center"><img src="docs/prints/10-notas.png" alt="Notas demonstrativas"><br><sub><b>Notas demonstrativas</b>: status, PDF local e edição do link</sub></td>
 <td align="center"><img src="docs/prints/11-usuarios.png" alt="Usuários"><br><sub><b>Usuários</b>: perfil, nº de pedidos e total comprado</sub></td>
 </tr>
 </table>
@@ -998,7 +997,7 @@ Na reta final (20 a 22/11), o projeto passou por uma **reforma em 12 etapas** pa
 | **Painel do admin** completo (7 telas) | Gestão: dashboard, pedidos, notas, vendas, movimentações, usuários e perfil |
 | Baixa de estoque na **confirmação** | Estoque sempre coerente com os pedidos |
 | Movimentação com **responsável, motivo e pedido** | Rastreabilidade |
-| Nota com **status e link do Emitte** | Integra com o que a loja já usa |
+| Nota demonstrativa gerada automaticamente, com **status e PDF local** | Documento vinculado à venda; emissão fiscal oficial permanece fora do sistema |
 | **Segurança**: CORS, Helmet, limite de login | Proteção desde a base |
 | Seed rico, prints, diagramas e roteiros | Demonstração e documentação |
 
@@ -1046,7 +1045,7 @@ Na reta final (20 a 22/11), o projeto passou por uma **reforma em 12 etapas** pa
 | Baixar estoque na **confirmação** (não no pedido) | Pedido pode não ser aceito | Não "prende" estoque de pedido que não vai sair | O estoque pode acabar entre pedir e confirmar (o servidor confere de novo) |
 | **Esconder** o estoque do cliente | Sigilo comercial | Concorrente não descobre o estoque | O cliente só sabe que não tem a quantidade ao enviar |
 | **Desativar** em vez de apagar produto | Preservar o histórico | Pedidos e notas antigos continuam certos | A tabela só cresce |
-| Nota no **Emitte** + link | Emitir NF-e exige certificado digital e SEFAZ | Usa o que a loja já usa, sem risco fiscal | Um passo manual para o admin |
+| Nota demonstrativa automática + PDF local | Demonstrar o vínculo entre venda e documento sem simular integração fiscal | Identificador fictício e consulta no sistema | Emissão fiscal oficial permanece fora do sistema |
 | **Retirada na loja**, sem pagamento online | Venda B2B com retirada e pagamento combinado | Fluxo simples e real | Sem pagamento pelo site |
 | Limite de login **em memória** | Sem servidor extra (Redis) | Zero configuração | Zera ao reiniciar; não serve para vários servidores |
 | Filtros **na tela**, sem paginação | Volume pequeno de dados | Busca instantânea, sem rotas novas | Não escala para milhares de registros |
@@ -1134,7 +1133,7 @@ flowchart LR
 | **RF04** | O administrador deve mudar o status do pedido seguindo o fluxo |
 | **RF05** | O estoque deve baixar ao confirmar e voltar ao cancelar um pedido confirmado |
 | **RF06** | O administrador deve registrar entradas e saídas manuais com motivo |
-| **RF07** | Entregar um pedido deve gerar a venda; a venda pode receber uma nota fiscal |
+| **RF07** | Entregar um pedido deve gerar a venda e sua nota demonstrativa automaticamente, sem validade fiscal |
 | **RF08** | O administrador deve ver tabelas de pedidos, vendas, notas, movimentações e usuários |
 | **RNF01** | Senhas com hash; rotas protegidas por login e perfil no servidor |
 | **RNF02** | Mensagens de erro em português e padrão único de resposta |
@@ -1144,7 +1143,7 @@ flowchart LR
 </details>
 
 > [!NOTE]
-> A emissão oficial da nota fiscal continua no **Emitte** (que a loja já usa, com clientes, produtos e transportadoras cadastrados). O sistema guarda o número, o status e o link do PDF, ligados à venda.
+> Ao registrar a venda, o sistema gera automaticamente um documento demonstrativo fictício, sem validade fiscal, com identificador próprio e vínculo com um PDF local estático. A emissão fiscal oficial continua sendo realizada separadamente pela empresa no **Emitte**.
 
 <div align="right"><a href="#topo">⬆️ voltar ao topo</a></div>
 
@@ -1459,7 +1458,7 @@ gitGraph
 | Área | Progresso | Pronto |
 |------|-----------|:------:|
 | 🗄️ Banco de dados | `▰▰▰▰▰▰▰▰▰▰` 100% | 8 de 8 tabelas |
-| ⚙️ Back-end | `▰▰▰▰▰▰▰▰▰▰` 100% | 30 de 30 rotas |
+| ⚙️ Back-end | `▰▰▰▰▰▰▰▰▰▰` 100% | 29 de 29 rotas |
 | 🖥️ Front-end | `▰▰▰▰▰▰▰▰▰▰` 100% | 15 de 15 telas |
 | 📝 Documentação | `▰▰▰▰▰▰▰▰▰▰` 100% | README, diagramas, roteiros e prints |
 | 🔭 Melhorias futuras | `▱▱▱▱▱▱▱▱▱▱` | [ver lista](#melhorias-futuras) |
@@ -1545,7 +1544,7 @@ Levantadas durante o projeto e deixadas **de propósito** fora desta entrega, pa
 <td align="center" width="20%">
 <img src="https://img.shields.io/badge/-%F0%9F%8E%A8-1f2937?style=for-the-badge" alt=""><br>
 <b>Gustavo Henrique Teles</b><br>
-<sub>🖥️ Front-end · 🗄️ Banco<br>🛒 Carrinho, pedido, venda e nota fiscal</sub>
+<sub>🖥️ Front-end · 🗄️ Banco<br>🛒 Carrinho, pedido, venda e nota demonstrativa</sub>
 </td>
 <td align="center" width="20%">
 <img src="https://img.shields.io/badge/-%F0%9F%96%A5%EF%B8%8F-1f2937?style=for-the-badge" alt=""><br>

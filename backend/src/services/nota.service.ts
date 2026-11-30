@@ -1,17 +1,8 @@
 import type { PoolConnection } from "mysql2/promise";
 import db from "../configs/db";
 import NotaRepository from "../repositories/nota.repository";
-import {
-    NATUREZA_PADRAO,
-    type NovaNota
-} from "../schemas/nota.schema";
+import { NATUREZA_PADRAO } from "../schemas/nota.schema";
 import { criarErro } from "../utils/criarErro";
-
-// Erro do MySQL quando um valor UNIQUE se repete
-// (ex.: dois admins registrando o mesmo número ao mesmo tempo)
-function numeroRepetido(erro: unknown) {
-    return typeof erro === "object" && erro !== null && "code" in erro && erro.code === "ER_DUP_ENTRY";
-}
 
 // Abre uma transação, roda `passo` e confirma; se algo falhar, desfaz tudo
 async function emTransacao<T>(passo: (conexao: PoolConnection) => Promise<T>): Promise<T> {
@@ -30,7 +21,7 @@ async function emTransacao<T>(passo: (conexao: PoolConnection) => Promise<T>): P
     }
 }
 
-// A nota fiscal é emitida no Emitte; o sistema guarda os dados, o status e o link do PDF.
+// O sistema gera documentos demonstrativos vinculados às vendas, sem emissão fiscal real.
 const NotaService = {
     // Registra automaticamente uma nota demonstrativa dentro da transação da venda.
     async RegistrarDemonstrativaNaTransacao(
@@ -90,64 +81,7 @@ const NotaService = {
             quantidade_itens: itens.length
         };
     },
-    // POST /notas: registra a nota de uma venda (os dados já chegam limpos pelo Zod)
-    async Criar(dados: NovaNota) {
-        try {
-            return await emTransacao(async (conexao) => {
-                const venda = await NotaRepository.BuscarVenda(conexao, dados.venda_id);
-
-                if (!venda) {
-                    throw criarErro("Venda não encontrada.", 404);
-                }
-
-                if (await NotaRepository.VerificarNotaEmitida(conexao, dados.venda_id)) {
-                    throw criarErro("Esta venda já possui uma nota fiscal emitida. Cancele-a antes de registrar outra.", 409);
-                }
-
-                if (await NotaRepository.VerificarNumeroExistente(conexao, dados.numero)) {
-                    throw criarErro(`Já existe uma nota com o número ${dados.numero}.`, 409);
-                }
-
-                const itens = await NotaRepository.BuscarItensVenda(conexao, dados.venda_id);
-
-                if (itens.length === 0) {
-                    throw criarErro("A venda não possui produtos.", 400);
-                }
-
-                const valorTotal = Number(venda.valor_total);
-
-                const resultadoNota = await NotaRepository.Criar(
-                    conexao,
-                    dados.venda_id,
-                    dados.numero,
-                    dados.natureza_operacao,
-                    valorTotal,
-                    dados.link_pdf
-                );
-
-                for (const item of itens) {
-                    await NotaRepository.CriarItem(conexao, resultadoNota.insertId, item);
-                }
-
-                return {
-                    nota_id: resultadoNota.insertId,
-                    venda_id: dados.venda_id,
-                    numero: dados.numero,
-                    valor_total: valorTotal,
-                    status: "emitida" as const,
-                    link_pdf: dados.link_pdf,
-                    quantidade_itens: itens.length
-                };
-            });
-        } catch (erro) {
-            if (numeroRepetido(erro)) {
-                throw criarErro(`Já existe uma nota com o número ${dados.numero}.`, 409);
-            }
-            throw erro;
-        }
-    },
-
-    // GET /notas: tabela de notas do painel (o MySQL devolve DECIMAL como texto)
+    // GET /notas: lista as notas demonstrativas vinculadas às vendas (DECIMAL vem como texto).
     async Listar() {
         const notas = await NotaRepository.Listar();
 
