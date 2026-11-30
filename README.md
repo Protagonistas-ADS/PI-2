@@ -1118,7 +1118,6 @@ flowchart LR
 | [🧱 Classes](docs/diagramas.md#3-diagrama-de-classes) | Classes do domínio e como viram as camadas do back-end |
 | [🔁 Ciclo do pedido](docs/diagramas.md#4-ciclo-de-vida-do-pedido) | Os status e o que cada mudança faz no estoque e nas vendas |
 | [🧪 Roteiro de teste](docs/roteiro-de-teste.md) | Fluxo completo (visitante, cliente, admin, segurança e celular) com resultado esperado |
-| [🎤 Roteiro de apresentação](docs/roteiro-de-apresentacao.md) | Ordem da demo, quem fala, tempo e perguntas prováveis |
 
 <details>
 <summary><b>📌 Requisitos principais (resumo)</b></summary>
@@ -1376,7 +1375,6 @@ PI-2/
 │   │   └── catalogo-paletes.xlsx  # informações comerciais e técnicas dos produtos
 │   ├── diagramas.md
 │   ├── roteiro-de-teste.md
-│   ├── roteiro-de-apresentacao.md
 │   └── prints/                    # capturas de tela (atualização visual pendente)
 ├── 📁 frontend/
 │   ├── public/              # favicon e Apple Touch Icon
