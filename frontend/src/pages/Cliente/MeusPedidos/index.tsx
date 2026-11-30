@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { FaArrowLeft } from "react-icons/fa";
+import { formatarCodigo } from "../../../utils/codigos";
 
 import {
     listarPedidosCliente,
@@ -66,7 +67,7 @@ function MeusPedidos() {
 
     async function handleCancelarPedido(id: number) {
         const confirmacao = await swalConfirmacao(
-            `Tem certeza que deseja cancelar o pedido nº ${id}?`
+            `Tem certeza que deseja cancelar o pedido ${formatarCodigo(id)}?`
         );
 
         if (!confirmacao.isConfirmed) return;
@@ -95,7 +96,7 @@ function MeusPedidos() {
         {
             titulo: "Pedido",
             chave: "id",
-            renderizar: (valorCelula: number) => `nº ${valorCelula}`
+            renderizar: (valorCelula: number) => formatarCodigo(valorCelula)
         },
         {
             titulo: "Feito em",
@@ -214,7 +215,7 @@ function MeusPedidos() {
             {pedidos.map((pedido) => (
                 <article className="card-pedido" key={pedido.id}>
                     <header className="card-cabecalho">
-                        <h3>Pedido nº {pedido.id}</h3>
+                        <h3>Pedido {formatarCodigo(pedido.id)}</h3>
 
                         <span className={`status status-${pedido.status}`}>
                             {NOME_STATUS_PEDIDO[pedido.status] ?? pedido.status}
@@ -280,7 +281,7 @@ function MeusPedidos() {
                 <ModalCarrinho
                     itens={pedidoAberto.itens}
                     aoFechar={() => setPedidoAberto(null)}
-                    titulo={`Produtos do pedido nº ${pedidoAberto.id}`}
+                    titulo={`Produtos do pedido ${formatarCodigo(pedidoAberto.id)}`}
                 />
             )}
 

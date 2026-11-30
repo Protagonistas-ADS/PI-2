@@ -23,6 +23,11 @@ import {
     FormularioAdmin
 } from "../style";
 
+import {
+    formatarCodigo,
+    correspondeCodigo
+} from "../../../utils/codigos";
+
 type FiltroTipo = "todos" | TipoMovimentacao | "manual";
 
 const NOME_FILTRO: Record<FiltroTipo, string> = {
@@ -172,8 +177,16 @@ function Movimentacoes() {
             if (!dentroDoPeriodo(movimentacao.data_mov, dataInicio, dataFim)) return false;
             if (!termo) return true;
 
-            return String(movimentacao.pedido_id) === termo
-                || contemTermo(termo, movimentacao.produto_nome, movimentacao.motivo, movimentacao.responsavel_nome);
+        return (
+            (movimentacao.pedido_id !== null &&
+                correspondeCodigo(movimentacao.pedido_id, termo))
+            || contemTermo(
+                termo,
+                movimentacao.produto_nome,
+                movimentacao.motivo,
+                movimentacao.responsavel_nome
+            )
+        );
         });
     }, [movimentacoes, busca, produtoFiltro, dataInicio, dataFim]);
 
@@ -438,7 +451,7 @@ function Movimentacoes() {
                                                     </td>
                                                     <td data-rotulo="Origem">
                                                         {movimentacao.pedido_id !== null
-                                                            ? `Pedido nº ${movimentacao.pedido_id}`
+                                                            ? `Pedido ${formatarCodigo(movimentacao.pedido_id)}`
                                                             : <span className="sem-acao">Manual</span>}
                                                     </td>
                                                 </tr>

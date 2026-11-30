@@ -11,6 +11,7 @@ import { obterMensagemErro } from "../../../utils/obterMensagemErro";
 import { guardarDestinoAposLogin, sairDaConta } from "../../../utils/destinoAposLogin";
 import { dadosEmpresa } from "../../../utils/dadosEmpresa";
 import { swalAviso, swalErro, swalSucesso } from "../../../utils/alertas";
+import { formatarCodigo } from "../../../utils/codigos";
 
 import Navbar from "../../../components/Navbar";
 import Footer from "../../../components/Footer";
@@ -139,7 +140,7 @@ function Carrinho() {
             carrinho.limpar();
 
             await swalSucesso(
-                `Pedido nº ${pedidoId} enviado! A loja vai conferir o estoque e confirmar. ` +
+                `Pedido ${formatarCodigo(pedidoId)} enviado! A loja vai conferir o estoque e confirmar. ` +
                 "Acompanhe o andamento em Meus Pedidos."
             );
 

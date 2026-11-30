@@ -14,6 +14,7 @@ import type { PedidoComCliente } from "../../../types/pedido";
 import { emAndamento, type StatusEmAndamento } from "../../../utils/pedidoAdmin";
 import { obterMensagemErro } from "../../../utils/obterMensagemErro";
 import { formatarPreco } from "../../../utils/produto";
+import { formatarCodigo } from "../../../utils/codigos";
 
 import {
     CabecalhoPagina,
@@ -215,7 +216,7 @@ function Dashboard() {
                 <ModalCarrinho
                     itens={pedidoAberto.itens}
                     aoFechar={fecharItens}
-                    titulo={`Produtos do pedido nº ${pedidoAberto.id}`}
+                    titulo={`Produtos do pedido ${formatarCodigo(pedidoAberto.id)}`}
                 />
             )}
         </>

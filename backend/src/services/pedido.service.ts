@@ -190,7 +190,7 @@ const PedidoService = {
             }
 
             const itens = await PedidoRepository.ListarItensParaEstoque(conexao, id);
-
+            const codigoPedido = String(id).padStart(6, "0");
             if (novoStatus === "confirmado") {
                 for (const item of itens) {
                     try {
@@ -198,7 +198,7 @@ const PedidoService = {
                             "saida",
                             item.produto_id,
                             item.quantidade,
-                            { usuarioId, pedidoId: id, motivo: `Confirmação do pedido nº ${id}` },
+                            { usuarioId, pedidoId: id, motivo: `Confirmação do pedido ${codigoPedido}` },
                             conexao
                         );
                     } catch (erro) {
@@ -216,7 +216,7 @@ const PedidoService = {
                         "entrada",
                         item.produto_id,
                         item.quantidade,
-                        { usuarioId, pedidoId: id, motivo: `Cancelamento do pedido nº ${id} (estoque devolvido)` },
+                        { usuarioId, pedidoId: id, motivo: `Cancelamento do pedido ${codigoPedido} (estoque devolvido)` },
                         conexao
                     );
                 }

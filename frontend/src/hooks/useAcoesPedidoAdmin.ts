@@ -6,6 +6,7 @@ import { MENSAGEM_SUCESSO } from "../utils/pedidoAdmin";
 import { paraItensJanela } from "../utils/pedido";
 import { obterMensagemErro } from "../utils/obterMensagemErro";
 import { swalConfirmacao, swalErro, toastSucesso } from "../utils/alertas";
+import { formatarCodigo } from "../utils/codigos";
 
 // Ações do administrador sobre um pedido (mudar status e ver itens).
 // Usado no Dashboard e na tabela de Pedidos, para as duas telas agirem igual.
@@ -19,7 +20,7 @@ export function useAcoesPedidoAdmin(recarregar: () => Promise<void>) {
         if (novoStatus === "cancelado") {
             const devolveEstoque = pedido.status !== "pendente";
             const resposta = await swalConfirmacao(
-                `Cancelar o pedido nº ${pedido.id} de ${pedido.cliente_nome}?` +
+                `Cancelar o pedido ${formatarCodigo(pedido.id)} de ${pedido.cliente_nome}?` +
                 (devolveEstoque ? " Os produtos voltam para o estoque." : "") +
                 " Isso não pode ser desfeito.",
                 "Sim, cancelar pedido",
@@ -30,7 +31,7 @@ export function useAcoesPedidoAdmin(recarregar: () => Promise<void>) {
 
         if (novoStatus === "entregue") {
             const resposta = await swalConfirmacao(
-                `Confirmar que o pedido nº ${pedido.id} foi retirado por ${pedido.cliente_nome}? ` +
+                `Confirmar que o pedido ${formatarCodigo(pedido.id)} foi retirado por ${pedido.cliente_nome}? ` +
                 "A venda será registrada e o pedido não poderá mais ser alterado.",
                 "Sim, foi entregue",
                 "Voltar"
@@ -42,7 +43,7 @@ export function useAcoesPedidoAdmin(recarregar: () => Promise<void>) {
 
         try {
             await alterarStatusPedido(pedido.id, novoStatus);
-            toastSucesso(`Pedido nº ${pedido.id} ${MENSAGEM_SUCESSO[novoStatus]}.`);
+            toastSucesso(`Pedido ${formatarCodigo(pedido.id)} ${MENSAGEM_SUCESSO[novoStatus]}.`);
         } catch (error) {
             swalErro(obterMensagemErro(error, "Não foi possível alterar o status do pedido."));
         } finally {
