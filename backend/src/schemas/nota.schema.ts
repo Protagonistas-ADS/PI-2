@@ -20,7 +20,7 @@ function linkSeguro(texto: string) {
     }
 }
 
-// Corpo de PATCH /notas/:id/link (só administrador): trocar ou apagar o link (null)
+// Corpo de PATCH /notas/:id/link (só administrador): atualizar o caminho local ou a URL do PDF
 export const AtualizarLinkNotaSchema = z.object({
     link_pdf: z.string({ error: "Informe o caminho do PDF." })
         .trim()

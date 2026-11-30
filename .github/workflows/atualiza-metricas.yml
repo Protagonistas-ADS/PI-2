@@ -111,7 +111,7 @@ jobs:
             }
 
             const linhaMetricas =
-              `| **30** | **15** | **8** | **${totalPullRequests}** | **${totalCommits}** | **12** | **~60** |`;
+              `| **29** | **15** | **8** | **${totalPullRequests}** | **${totalCommits}** | **12** | **~60** |`;
             const blocoNovo = `${marcadorInicio}\n${linhaMetricas}\n${marcadorFim}`;
 
             const readmeAtualizado =

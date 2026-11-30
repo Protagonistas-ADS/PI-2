@@ -126,8 +126,8 @@ const NotaService = {
         });
     },
 
-    // PATCH /notas/:id/link: trocar ou apagar o link do PDF (só de nota emitida)
-    async AtualizarLink(id: number, linkPdf: string | null) {
+    // PATCH /notas/:id/link: atualizar o caminho local ou a URL do PDF (só de nota emitida)
+    async AtualizarLink(id: number, linkPdf: string) {
         return await emTransacao(async (conexao) => {
             const nota = await NotaRepository.BuscarParaAtualizar(conexao, id);
 
