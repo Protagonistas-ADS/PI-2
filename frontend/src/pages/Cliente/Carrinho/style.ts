@@ -92,24 +92,27 @@ export const ListaItens = styled.ul`
 
 export const Item = styled.li`
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr) auto auto;
+    grid-template-columns: 112px minmax(0, 1fr) auto auto;
     grid-template-areas:
         "foto info quantidade subtotal"
         "foto info remover remover";
     align-items: center;
     gap: 8px 20px;
-    padding: 16px;
+    padding: 20px;
     border-radius: 12px;
     background: #ffffff;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 
     img {
         grid-area: foto;
-        width: 88px;
-        height: 88px;
-        object-fit: cover;
+        display: block;
+        width: 112px;
+        height: 112px;
+        padding: 8px;
+        object-fit: contain;
+        border: 1px solid #e0e6e1;
         border-radius: 8px;
-        background: #f0e6d6;
+        background: #f8faf8;
     }
 
     .info {
@@ -189,15 +192,16 @@ export const Item = styled.li`
     }
 
     @media (max-width: 600px) {
-        grid-template-columns: 72px minmax(0, 1fr);
+        grid-template-columns: 84px minmax(0, 1fr);
         grid-template-areas:
             "foto info"
             "quantidade subtotal"
             "remover remover";
 
         img {
-            width: 72px;
-            height: 72px;
+            width: 84px;
+            height: 84px;
+            padding: 5px;
         }
     }
 `;
