@@ -1,4 +1,3 @@
-
 import styled from "styled-components";
 
 export const CabecalhoCarrinho = styled.header`
@@ -35,6 +34,31 @@ export const ItemProduto = styled.article`
     border: 1px solid #e0e6e1;
     border-radius: 12px;
     background-color: #f8faf8;
+
+    .conteudo-produto {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+    }
+
+    .conteudo-produto.com-imagem {
+        grid-template-columns: 100px minmax(0, 1fr);
+    }
+
+    .imagem-produto {
+        width: 100px;
+        height: 100px;
+        padding: 6px;
+        border: 1px solid #e0e6e1;
+        border-radius: 8px;
+        background-color: #ffffff;
+        object-fit: contain;
+    }
+
+    .detalhes-produto {
+        min-width: 0;
+    }
 
     h3 {
         margin: 0 0 12px;
@@ -82,16 +106,12 @@ export const ItemProduto = styled.article`
             display: flex;
             align-items: center;
             justify-content: center;
-
             width: 34px;
             height: 34px;
-
             border: none;
             border-radius: 8px;
-
             background-color: #2b4b3c;
             color: #ffffff;
-
             cursor: pointer;
             transition: 0.2s;
 
@@ -112,19 +132,42 @@ export const ItemProduto = styled.article`
         display: flex;
         align-items: center;
         gap: 6px;
-
         border: none;
         background: transparent;
         color: #d64545;
-
         font-size: 0.9rem;
         font-weight: 600;
-
         cursor: pointer;
 
         &:hover {
             color: #a92d2d;
             text-decoration: underline;
+        }
+    }
+
+    @media (max-width: 600px) {
+        padding: 14px;
+
+        .conteudo-produto.com-imagem {
+            grid-template-columns: 76px minmax(0, 1fr);
+            gap: 12px;
+        }
+
+        .imagem-produto {
+            width: 76px;
+            height: 76px;
+        }
+
+        h3 {
+            font-size: 1.05rem;
+        }
+
+        .controle-quantidade {
+            gap: 8px;
+        }
+
+        .botoes-quantidade {
+            gap: 8px;
         }
     }
 `;

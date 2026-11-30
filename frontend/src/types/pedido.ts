@@ -36,6 +36,7 @@ export interface ItemJanela {
         readonly id: number;
         nome: string;
         preco_unitario: number;
+        imagem?: string | null;
         quantidade_estoque?: number;
     };
     quantidade: number;
