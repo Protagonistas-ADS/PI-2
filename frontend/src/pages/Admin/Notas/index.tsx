@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { FiRefreshCw, FiX, FiExternalLink } from "react-icons/fi";
 
 import ModalNota from "../componentes/ModalNota";
 
-import { listarNotas, cancelarNota } from "../../../services/notaApi";
+import { listarNotas } from "../../../services/notaApi";
 import { NOME_STATUS_NOTA, type NotaFiscal, type StatusNota } from "../../../types/nota";
 
 import { formatarData, dentroDoPeriodo, termoDeBusca, contemTermo } from "../../../utils/filtrosAdmin";
 import { obterMensagemErro } from "../../../utils/obterMensagemErro";
 import { formatarPreco } from "../../../utils/produto";
-import { swalConfirmacao, swalErro, toastSucesso } from "../../../utils/alertas";
 
 import {
     CabecalhoPagina,
@@ -25,6 +23,11 @@ import {
     RolagemTabela,
     TabelaAdmin
 } from "../style";
+
+import {
+    formatarCodigo,
+    correspondeCodigo
+} from "../../../utils/codigos";
 
 type FiltroStatus = "todas" | StatusNota;
 
@@ -69,7 +72,6 @@ function Notas() {
     const [ordem, setOrdem] = useState<Ordem>("recentes");
 
     const [notaEditando, setNotaEditando] = useState<NotaFiscal | null>(null);
-    const [notaOcupada, setNotaOcupada] = useState<number | null>(null);
 
     const carregar = useCallback(async () => {
         try {
@@ -86,29 +88,6 @@ function Notas() {
         carregar();
     }, [carregar]);
 
-    async function cancelar(nota: NotaFiscal) {
-        const resposta = await swalConfirmacao(
-            `Cancelar a nota ${nota.numero} (venda nº ${nota.venda_id}, ${formatarPreco(nota.valor_total)})? ` +
-            "Ela continua no histórico como cancelada e a venda volta a ficar sem nota. " +
-            "Lembre-se de cancelar também no Emitte.",
-            "Sim, cancelar nota",
-            "Voltar"
-        );
-        if (!resposta.isConfirmed) return;
-
-        setNotaOcupada(nota.id);
-
-        try {
-            await cancelarNota(nota.id);
-            toastSucesso(`Nota ${nota.numero} cancelada.`);
-        } catch (error) {
-            swalErro(obterMensagemErro(error, "Não foi possível cancelar a nota fiscal."));
-        } finally {
-            await carregar();
-            setNotaOcupada(null);
-        }
-    }
-
     // Busca e período valem para tudo; o status é aplicado por último
     const notasBuscadas = useMemo(() => {
         const termo = termoDeBusca(busca);
@@ -117,8 +96,8 @@ function Notas() {
             if (!dentroDoPeriodo(nota.data_emissao, dataInicio, dataFim)) return false;
             if (!termo) return true;
 
-            return String(nota.pedido_id) === termo
-                || String(nota.venda_id) === termo
+            return correspondeCodigo(nota.pedido_id, termo)
+                || correspondeCodigo(nota.venda_id, termo)
                 || contemTermo(termo, nota.numero, nota.cliente_nome);
         });
     }, [notas, busca, dataInicio, dataFim]);
@@ -151,7 +130,7 @@ function Notas() {
         <>
             <CabecalhoPagina>
                 <h1>Notas fiscais</h1>
-                <p>Notas emitidas no Emitte, com o status e o link do PDF.</p>
+                <p>Notas fiscais demonstrativas vinculadas às vendas, com histórico e acesso ao PDF.</p>
             </CabecalhoPagina>
 
             {carregando && <Mensagem>Carregando as notas fiscais...</Mensagem>}
@@ -170,12 +149,9 @@ function Notas() {
                     <TopoSecao>
                         <div>
                             <h2>Lista de notas</h2>
-                            <p>
-                                Para registrar uma nota nova, use "Emitir nota" na tela de{" "}
-                                <Link to="/admin/vendas">Vendas</Link>.
-                            </p>
+                            <p>As notas são geradas automaticamente quando um pedido é entregue.</p>
                         </div>
-                        <BotaoAtualizar type="button" onClick={carregar} disabled={notaOcupada !== null}>
+                        <BotaoAtualizar type="button" onClick={carregar}>
                             <FiRefreshCw /> Atualizar
                         </BotaoAtualizar>
                     </TopoSecao>
@@ -286,8 +262,8 @@ function Notas() {
                                                     </td>
                                                     <td data-rotulo="Venda / pedido">
                                                         <div>
-                                                            <strong>Venda nº {nota.venda_id}</strong>
-                                                            <span className="detalhe">Pedido nº {nota.pedido_id}</span>
+                                                            <strong>Venda {formatarCodigo(nota.venda_id)}</strong>
+                                                            <span className="detalhe">Pedido {formatarCodigo(nota.pedido_id)}</span>
                                                         </div>
                                                     </td>
                                                     <td data-rotulo="Cliente" className="cliente">{nota.cliente_nome}</td>
@@ -317,18 +293,9 @@ function Notas() {
                                                                 <button
                                                                     type="button"
                                                                     className="acao-secundaria"
-                                                                    disabled={notaOcupada !== null}
                                                                     onClick={() => setNotaEditando(nota)}
                                                                 >
-                                                                    {nota.link_pdf ? "Editar link" : "Adicionar link"}
-                                                                </button>
-                                                                <button
-                                                                    type="button"
-                                                                    className="acao-cancelar"
-                                                                    disabled={notaOcupada !== null}
-                                                                    onClick={() => cancelar(nota)}
-                                                                >
-                                                                    {notaOcupada === nota.id ? "Cancelando..." : "Cancelar"}
+                                                                    Editar link
                                                                 </button>
                                                             </div>
                                                         ) : (

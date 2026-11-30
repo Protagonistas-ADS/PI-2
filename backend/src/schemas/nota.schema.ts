@@ -9,6 +9,9 @@ export const NATUREZA_PADRAO = "Venda de mercadoria";
 // Só aceita endereço http:// ou https:// (bloqueia "javascript:..." e afins,
 // que poderiam rodar código quando o admin clicasse no link)
 function linkSeguro(texto: string) {
+    if (texto === "/notas/nota-demonstrativa.pdf") {
+    return true;
+    }
     try {
         const endereco = new URL(texto);
         return endereco.protocol === "http:" || endereco.protocol === "https:";
@@ -54,5 +57,9 @@ export type NovaNota = z.infer<typeof CriarNotaSchema>;
 
 // Corpo de PATCH /notas/:id/link (só administrador): trocar ou apagar o link (null)
 export const AtualizarLinkNotaSchema = z.object({
-    link_pdf: LinkPdfSchema
+    link_pdf: z.string({ error: "Informe o caminho do PDF." })
+        .trim()
+        .min(1, "O PDF não pode ficar sem link.")
+        .max(500, "O link deve ter no máximo 500 caracteres.")
+        .refine(linkSeguro, "Informe um link válido ou o caminho do PDF demonstrativo.")
 });
