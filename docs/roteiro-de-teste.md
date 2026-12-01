@@ -4,7 +4,7 @@ Passo a passo para conferir o sistema inteiro, do visitante ao administrador, us
 
 Siga **na ordem**: cada parte usa o que a anterior criou. Os valores esperados valem para um banco recém-criado com `schema.sql` + `seed.sql`.
 
-> Este roteiro foi atualizado em 30/11/2026 para refletir o fluxo atual de pedidos, vendas, notas demonstrativas e códigos de seis dígitos. Os valores esperados consideram um banco recém-criado com `schema.sql` + `seed.sql`, seguido da execução dos passos na ordem indicada.
+> Este roteiro foi atualizado em 01/12/2026 para incluir as especificações técnicas dos paletes e refletir o fluxo atual de pedidos, vendas e notas demonstrativas. Os valores esperados consideram um banco recém-criado com `schema.sql` + `seed.sql`, seguido da execução dos passos na ordem indicada.
 
 ---
 
@@ -15,6 +15,7 @@ Siga **na ordem**: cada parte usa o que a anterior criou. Os valores esperados v
    DROP DATABASE IF EXISTS PI2;
    ```
    Depois execute `backend/src/database/schema.sql` e `backend/src/database/seed.sql`.
+   > **Banco já existente:** para preservar pedidos, vendas e estoque, não o recrie; execute `backend/src/database/migracao-descricoes-tecnicas-paletes.sql`.
 2. Subir o **back-end** (`cd backend` → `npm run dev`, porta 3000) e o **front-end** (`cd frontend` → `npm run dev`, porta 5173).
 3. Abrir **http://localhost:5173**. Use uma **janela normal** para o cliente e uma **janela anônima** para o administrador: assim as duas sessões ficam abertas ao mesmo tempo.
 
@@ -39,13 +40,23 @@ Siga **na ordem**: cada parte usa o que a anterior criou. Os valores esperados v
 | A3 | Olhar o rodapé | Telefone, e-mail, endereço, link do WhatsApp, razão social e CNPJ. **Sem** redes sociais | |
 | A4 | Clicar em **Falar no WhatsApp** | Abre o WhatsApp (`wa.me/5511972167974`) em outra aba | |
 | A5 | Ir em **Catálogo** | 3 produtos ativos, **sem pedir login**: Cavinha R$ 42,00, Euro (EPAL) R$ 48,00 e PBR R$ 65,00 | |
-| A6 | Clicar em **Saber mais** no Palete PBR | Janela "Palete PBR" com descrição, preço, "Disponível para pedido" (**sem** o número do estoque, que é só do administrador) e "Voltar ao catálogo". Fecha com **Esc** | |
+| A6 | Clicar em **Saber mais** nos três paletes | Cada janela apresenta descrição comercial, medidas, capacidades de carga dinâmica/estática e número de entradas conforme a tabela abaixo, além do preço e da disponibilidade (**sem** exibir o estoque). Fecha com **Esc** | |
 | A7 | No Palete Euro (EPAL), digitar **100** na quantidade e clicar **Adicionar ao carrinho** | Aviso "100x Palete Euro (EPAL) adicionado ao carrinho." e botão flutuante **Carrinho (100)**. A tela não mostra nem limita pelo estoque: quem confere é o servidor, ao enviar (passo C3) | |
 | A8 | No Palete PBR, digitar **10** e clicar **Adicionar ao carrinho** | Aviso "10x Palete PBR adicionado ao carrinho." e botão **Carrinho (110)** | |
 | A9 | Clicar em **Carrinho (110)** | Janela "Meu Carrinho" com Euro (EPAL) e PBR, cada um com sua foto, controles de quantidade, preço e subtotal; valor total R$ 5.450,00 | |
 | A10 | Clicar em **Ir para o carrinho e finalizar** | Página `/carrinho` com as fotos completas dos produtos, cartões maiores, total R$ 5.450,00, campos de data e observação e botão **Entrar para finalizar** | |
 | A11 | Clicar em **Entrar para finalizar** | Aviso "Entre na sua conta (ou crie uma) para finalizar o pedido. Seu carrinho fica guardado." → **OK** leva ao login | |
 | A12 | Abrir um endereço que não existe (ex.: `/xyz`) | Página **404** "Página não encontrada" com botão para voltar | |
+
+### Especificações técnicas esperadas do catálogo
+
+| Produto | Comprimento × largura × altura | Capacidade dinâmica* | Capacidade estática* | Entradas |
+|---|---:|---:|---:|---|
+| Palete Cavinha | 1.200 × 1.000 × 130 mm | 2.000 kg | 3.000 kg | 4 (2 livres + 2 com cava) |
+| Palete Euro (EPAL) | 1.200 × 800 × 144 mm | 1.500 kg | 4.000 kg | 4 livres |
+| Palete PBR | 1.200 × 1.000 × 137 mm | 1.500 kg | 3.000 kg | 4 livres |
+
+* A planilha de referência não explicita a unidade das capacidades; os valores são apresentados em kg, unidade usual para capacidade de carga de paletes.
 
 ## B. Cadastro
 

@@ -84,6 +84,7 @@ export const InformacoesProduto = styled.div`
         margin: 0;
         color: #5d6d63;
         line-height: 1.7;
+        white-space: pre-line;
     }
 
     strong {

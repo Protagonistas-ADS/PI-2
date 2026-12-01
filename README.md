@@ -172,7 +172,7 @@ pie showData
 
 - 🏠 Landing page com produtos, "Como funciona o pedido", "Sobre" e mapa
 - 🛍️ **Catálogo aberto**, com preço e "Disponível" / "Esgotado"
-- 🔎 "Saber mais": janela só com os detalhes do produto
+- 🔎 "Saber mais": janela com descrição, medidas, capacidades de carga e entradas de cada palete
 - ➕ Escolher a quantidade e **adicionar ao carrinho** direto no card
 - 🛒 Página do carrinho (o carrinho fica guardado no navegador)
 - 💬 Botões de WhatsApp com mensagem pronta
@@ -1192,7 +1192,9 @@ Scripts em `backend/src/database/`:
 |---------|-----------|:------------:|
 | `schema.sql` | Cria o banco `PI2` e as tabelas | ✅ Sempre |
 | `seed.sql` | Dados de demonstração (8 usuários, 4 registros de produtos — 3 ativos e 1 inativo —, 15 pedidos, 6 vendas, 5 notas, 24 movimentações) | ✅ Recomendado |
-| `migracao-*.sql` (5 arquivos) | Atualizam bancos **antigos** sem apagar dados (remover cotação, imagens, status do pedido, foto padrão, movimentação/nota) | Só se o banco é antigo |
+| `migracao-*.sql` (9 arquivos) | Atualizações incrementais para bancos já criados, sem apagar dados; inclui a migração das especificações técnicas dos paletes | Conforme a migração |
+
+> Para atualizar somente as descrições em um banco já existente, execute `backend/src/database/migracao-descricoes-tecnicas-paletes.sql`. Em uma instalação nova, o `seed.sql` já insere os textos atualizados.
 
 **Pelo MySQL Workbench (recomendado):**
 

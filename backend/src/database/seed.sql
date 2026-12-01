@@ -44,7 +44,10 @@ VALUES
 (
     1,
     'Palete PBR',
-    'Palete de madeira amplamente utilizado na logística brasileira, possui nove blocos de apoio e quatro entradas, facilitando o transporte e a armazenagem de mercadorias.',
+    'Medidas: 1.200 × 1.000 × 137 mm
+Capacidade de carga dinâmica: 1.500 kg | estática: 3.000 kg
+Entradas: 4 livres
+Palete de madeira com nove blocos de apoio, amplamente utilizado na logística brasileira.',
     65.00,
     142,
     TRUE,
@@ -53,7 +56,10 @@ VALUES
 (
     2,
     'Palete Cavinha',
-    'Palete de madeira compacto e versátil, ideal para armazenamento, organização e movimentação de mercadorias, especialmente em operações que necessitam de suportes menores.',
+    'Medidas: 1.200 × 1.000 × 130 mm
+Capacidade de carga dinâmica: 2.000 kg | estática: 3.000 kg
+Entradas: 4 (2 livres + 2 com cava)
+Palete de madeira compacto e versátil para armazenagem e movimentação de mercadorias.',
     42.00,
     128,
     TRUE,
@@ -62,7 +68,10 @@ VALUES
 (
     3,
     'Palete Euro (EPAL)',
-    'Palete de madeira padronizado e reforçado, oferece resistência e estabilidade para armazenamento e transporte de mercadorias, com fácil movimentação por empilhadeiras e paleteiras.',
+    'Medidas: 1.200 × 800 × 144 mm
+Capacidade de carga dinâmica: 1.500 kg | estática: 4.000 kg
+Entradas: 4 livres
+Palete padronizado e reforçado para armazenagem e transporte de mercadorias.',
     48.00,
     65,
     TRUE,
