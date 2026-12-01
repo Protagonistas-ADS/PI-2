@@ -11,6 +11,8 @@ import type { PedidoComCliente, StatusPedido } from "../../../types/pedido";
 import { dentroDoPeriodo, termoDeBusca, contemTermo } from "../../../utils/filtrosAdmin";
 import { obterMensagemErro } from "../../../utils/obterMensagemErro";
 import { formatarPreco } from "../../../utils/produto";
+import { formatarCodigo } from "../../../utils/codigos";
+import { correspondeCodigo } from "../../../utils/codigos";
 
 import {
     CabecalhoPagina,
@@ -99,7 +101,8 @@ function Pedidos() {
             if (!dentroDoPeriodo(pedido.criado_em, dataInicio, dataFim)) return false;
             if (!termo) return true;
 
-            return String(pedido.id) === termo || contemTermo(termo, pedido.cliente_nome, pedido.cliente_email);
+            return correspondeCodigo(pedido.id, termo)
+                || contemTermo(termo, pedido.cliente_nome, pedido.cliente_email);
         });
     }, [pedidos, busca, dataInicio, dataFim]);
 
@@ -251,7 +254,7 @@ function Pedidos() {
                 <ModalCarrinho
                     itens={pedidoAberto.itens}
                     aoFechar={fecharItens}
-                    titulo={`Produtos do pedido nº ${pedidoAberto.id}`}
+                    titulo={`Produtos do pedido ${formatarCodigo(pedidoAberto.id)}`}
                 />
             )}
         </>

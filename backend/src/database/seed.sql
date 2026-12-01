@@ -44,7 +44,10 @@ VALUES
 (
     1,
     'Palete PBR',
-    'Palete de madeira amplamente utilizado na logística brasileira, possui nove blocos de apoio e quatro entradas, facilitando o transporte e a armazenagem de mercadorias.',
+    'Medidas: 1.200 × 1.000 × 137 mm
+Capacidade de carga dinâmica: 1.500 kg | estática: 3.000 kg
+Entradas: 4 livres
+Palete de madeira com nove blocos de apoio, amplamente utilizado na logística brasileira.',
     65.00,
     142,
     TRUE,
@@ -53,7 +56,10 @@ VALUES
 (
     2,
     'Palete Cavinha',
-    'Palete de madeira compacto e versátil, ideal para armazenamento, organização e movimentação de mercadorias, especialmente em operações que necessitam de suportes menores.',
+    'Medidas: 1.200 × 1.000 × 130 mm
+Capacidade de carga dinâmica: 2.000 kg | estática: 3.000 kg
+Entradas: 4 (2 livres + 2 com cava)
+Palete de madeira compacto e versátil para armazenagem e movimentação de mercadorias.',
     42.00,
     128,
     TRUE,
@@ -62,7 +68,10 @@ VALUES
 (
     3,
     'Palete Euro (EPAL)',
-    'Palete de madeira padronizado e reforçado, oferece resistência e estabilidade para armazenamento e transporte de mercadorias, com fácil movimentação por empilhadeiras e paleteiras.',
+    'Medidas: 1.200 × 800 × 144 mm
+Capacidade de carga dinâmica: 1.500 kg | estática: 4.000 kg
+Entradas: 4 livres
+Palete padronizado e reforçado para armazenagem e transporte de mercadorias.',
     48.00,
     65,
     TRUE,
@@ -135,27 +144,54 @@ INSERT INTO venda (id, pedido_id, valor_total, data_venda) VALUES
 (5, 7, 500.00, NOW() - INTERVAL 10 DAY),
 (6, 8, 225.00, NOW());
 
--- ====================== NOTAS FISCAIS ======================
--- Só os dados + link do PDF no Emitte. Os links usam example.com (endereço reservado para exemplos).
---   NF-000002 foi cancelada (valor errado) e reemitida como NF-000003.
---   NF-000004 está sem link (serve para demonstrar "Adicionar link").
---   As vendas 4 e 6 estão sem nota (servem para demonstrar "Emitir nota").
-INSERT INTO nota (id, venda_id, numero, natureza_operacao, valor_total, status, link_pdf, data_emissao) VALUES
-(1, 1, 'NF-000001', 'Venda de mercadoria', 1800.00, 'emitida', 'https://example.com/notas/NF-000001.pdf', NOW() - INTERVAL 78 DAY),
-(2, 2, 'NF-000002', 'Venda de mercadoria', 1950.00, 'cancelada', 'https://example.com/notas/NF-000002.pdf', NOW() - INTERVAL 63 DAY),
-(3, 2, 'NF-000003', 'Venda de mercadoria', 1950.00, 'emitida', 'https://example.com/notas/NF-000003.pdf', NOW() - INTERVAL 62 DAY),
-(4, 3, 'NF-000004', 'Venda de mercadoria', 1125.00, 'emitida', NULL, NOW() - INTERVAL 43 DAY),
-(5, 5, 'NF-000005', 'Venda de mercadoria', 500.00, 'emitida', 'https://example.com/notas/NF-000005.pdf', NOW() - INTERVAL 10 DAY);
+-- ====================== NOTAS DEMONSTRATIVAS ======================
+-- Todas as vendas possuem uma nota demonstrativa ativa.
+-- Os números e documentos são fictícios e não possuem validade fiscal.
+-- A nota antiga da venda 2 permanece cancelada para demonstrar o histórico.
 
--- ITENS DAS NOTAS (iguais aos itens do pedido da venda)
-INSERT INTO nota_item (nota_id, produto_id, quantidade, preco_unitario, subtotal) VALUES
+INSERT INTO nota (
+    id,
+    venda_id,
+    numero,
+    natureza_operacao,
+    valor_total,
+    status,
+    link_pdf,
+    data_emissao
+) VALUES
+(1, 1, 'NF-DEMO-000001', 'Venda de mercadoria', 1800.00, 'emitida', '/notas/nota-demonstrativa.pdf', NOW() - INTERVAL 78 DAY),
+(2, 2, 'NF-DEMO-000002-C2', 'Venda de mercadoria', 1950.00, 'cancelada', '/notas/nota-demonstrativa.pdf', NOW() - INTERVAL 63 DAY),
+(3, 2, 'NF-DEMO-000002', 'Venda de mercadoria', 1950.00, 'emitida', '/notas/nota-demonstrativa.pdf', NOW() - INTERVAL 62 DAY),
+(4, 3, 'NF-DEMO-000003', 'Venda de mercadoria', 1125.00, 'emitida', '/notas/nota-demonstrativa.pdf', NOW() - INTERVAL 43 DAY),
+(5, 5, 'NF-DEMO-000005', 'Venda de mercadoria', 500.00, 'emitida', '/notas/nota-demonstrativa.pdf', NOW() - INTERVAL 10 DAY),
+(6, 4, 'NF-DEMO-000004', 'Venda de mercadoria', 1830.00, 'emitida', '/notas/nota-demonstrativa.pdf', TIMESTAMP(LAST_DAY(CURDATE() - INTERVAL 1 MONTH), '14:00:00')),
+(7, 6, 'NF-DEMO-000006', 'Venda de mercadoria', 225.00, 'emitida', '/notas/nota-demonstrativa.pdf', NOW());
+
+-- ITENS DAS NOTAS (iguais aos itens dos pedidos das vendas)
+
+INSERT INTO nota_item (
+    nota_id,
+    produto_id,
+    quantidade,
+    preco_unitario,
+    subtotal
+) VALUES
 (1, 1, 40, 45.00, 1800.00),
+
 (2, 2, 60, 25.00, 1500.00),
 (2, 1, 10, 45.00, 450.00),
+
 (3, 2, 60, 25.00, 1500.00),
 (3, 1, 10, 45.00, 450.00),
+
 (4, 3, 15, 75.00, 1125.00),
-(5, 2, 20, 25.00, 500.00);
+
+(5, 2, 20, 25.00, 500.00),
+
+(6, 1, 30, 45.00, 1350.00),
+(6, 4, 4, 120.00, 480.00),
+
+(7, 1, 5, 45.00, 225.00);
 
 -- ====================== MOVIMENTAÇÕES DE ESTOQUE ======================
 -- Responsável: administrador 2. Em ordem de data.
@@ -185,3 +221,12 @@ INSERT INTO movimentacao_estoque (produto_id, pedido_id, usuario_id, tipo, quant
 (3, 11, 2, 'saida', 4, 'Confirmação do pedido nº 11', NOW() - INTERVAL 1 DAY),
 (4, 12, 2, 'saida', 3, 'Confirmação do pedido nº 12', NOW() - INTERVAL 1 DAY),
 (1, 8, 2, 'saida', 5, 'Confirmação do pedido nº 8', NOW() - INTERVAL 1 DAY);
+
+UPDATE movimentacao_estoque
+SET motivo = REPLACE(
+    motivo,
+    CONCAT('pedido nº ', pedido_id),
+    CONCAT('pedido ', LPAD(pedido_id, 6, '0'))
+)
+WHERE pedido_id IS NOT NULL
+  AND motivo LIKE '%pedido nº %';

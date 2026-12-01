@@ -37,7 +37,9 @@ export const ConteudoModal = styled.div`
 
         img {
             width: 100%;
-            max-height: 240px;
+            height: 220px;
+            max-height: 40vh;
+            object-fit: contain;
         }
     }
 `;
@@ -55,7 +57,12 @@ export const BotaoFechar = styled.button`
 
 export const ImagemProduto = styled.img`
     width: 45%;
-    object-fit: cover;
+    height: 60vh;
+    max-height: 560px;
+    min-width: 0;
+    flex-shrink: 0;
+
+    object-fit: contain;
     border-radius: 12px;
     background-color: #f0e6d5;
 `;
@@ -77,6 +84,7 @@ export const InformacoesProduto = styled.div`
         margin: 0;
         color: #5d6d63;
         line-height: 1.7;
+        white-space: pre-line;
     }
 
     strong {

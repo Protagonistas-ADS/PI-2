@@ -1,29 +1,15 @@
-
 @baseUrl = http://localhost:3000
 @token = SEU_TOKEN
 
-### Criar nota fiscal
-POST {{baseUrl}}/notas
-Content-Type: application/json
-Authorization: Bearer {{token}}
-
-{
-    "venda_id": 1,
-    "numero": "000001",
-    "natureza_operacao": "Venda de mercadoria"
-}
-
-### Tentar cadastrar uma segunda nota para a mesma venda
-POST {{baseUrl}}/notas
-Content-Type: application/json
-Authorization: Bearer {{token}}
-
-{
-    "venda_id": 2,
-    "numero": "NOTA-000002",
-    "natureza_operacao": "Venda de mercadoria"
-}
-
-### Listar notas fiscais
+### Listar notas demonstrativas
 GET {{baseUrl}}/notas
 Authorization: Bearer {{token}}
+
+### Atualizar o PDF de uma nota demonstrativa existente
+PATCH {{baseUrl}}/notas/1/link
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "link_pdf": "/notas/nota-demonstrativa.pdf"
+}

@@ -1,8 +1,8 @@
 import type { PoolConnection } from "mysql2/promise";
 import db from "../configs/db";
 import VendaRepository from "../repositories/venda.repository";
+import NotaService from "./nota.service";
 import { criarErro } from "../utils/criarErro";
-
 // A venda nasce quando o pedido é entregue.
 // O estoque NÃO baixa aqui: ele já baixou quando o administrador confirmou o pedido.
 const VendaService = {
@@ -44,7 +44,17 @@ const VendaService = {
             return total + Number(item.preco_unitario) * item.quantidade;
         }, 0);
 
-        const resultadoVenda = await VendaRepository.Criar(conexao, pedidoId, valorTotal);
+        const resultadoVenda = await VendaRepository.Criar(
+            conexao,
+            pedidoId,
+            valorTotal
+        );
+
+        // Toda venda deve possuir uma nota demonstrativa.
+        await NotaService.RegistrarDemonstrativaNaTransacao(
+            conexao,
+            resultadoVenda.insertId
+        );
 
         return {
             vendaId: resultadoVenda.insertId,

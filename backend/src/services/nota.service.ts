@@ -1,14 +1,8 @@
 import type { PoolConnection } from "mysql2/promise";
 import db from "../configs/db";
 import NotaRepository from "../repositories/nota.repository";
-import type { NovaNota } from "../schemas/nota.schema";
+import { NATUREZA_PADRAO } from "../schemas/nota.schema";
 import { criarErro } from "../utils/criarErro";
-
-// Erro do MySQL quando um valor UNIQUE se repete
-// (ex.: dois admins registrando o mesmo número ao mesmo tempo)
-function numeroRepetido(erro: unknown) {
-    return typeof erro === "object" && erro !== null && "code" in erro && erro.code === "ER_DUP_ENTRY";
-}
 
 // Abre uma transação, roda `passo` e confirma; se algo falhar, desfaz tudo
 async function emTransacao<T>(passo: (conexao: PoolConnection) => Promise<T>): Promise<T> {
@@ -27,67 +21,67 @@ async function emTransacao<T>(passo: (conexao: PoolConnection) => Promise<T>): P
     }
 }
 
-// A nota fiscal é emitida no Emitte; o sistema guarda os dados, o status e o link do PDF.
+// O sistema gera documentos demonstrativos vinculados às vendas, sem emissão fiscal real.
 const NotaService = {
+    // Registra automaticamente uma nota demonstrativa dentro da transação da venda.
+    async RegistrarDemonstrativaNaTransacao(
+        conexao: PoolConnection,
+        vendaId: number
+    ) {
+        const venda = await NotaRepository.BuscarVenda(conexao, vendaId);
 
-    // POST /notas: registra a nota de uma venda (os dados já chegam limpos pelo Zod)
-    async Criar(dados: NovaNota) {
-        try {
-            return await emTransacao(async (conexao) => {
-                const venda = await NotaRepository.BuscarVenda(conexao, dados.venda_id);
-
-                if (!venda) {
-                    throw criarErro("Venda não encontrada.", 404);
-                }
-
-                if (await NotaRepository.VerificarNotaEmitida(conexao, dados.venda_id)) {
-                    throw criarErro("Esta venda já possui uma nota fiscal emitida. Cancele-a antes de registrar outra.", 409);
-                }
-
-                if (await NotaRepository.VerificarNumeroExistente(conexao, dados.numero)) {
-                    throw criarErro(`Já existe uma nota com o número ${dados.numero}.`, 409);
-                }
-
-                const itens = await NotaRepository.BuscarItensVenda(conexao, dados.venda_id);
-
-                if (itens.length === 0) {
-                    throw criarErro("A venda não possui produtos.", 400);
-                }
-
-                const valorTotal = Number(venda.valor_total);
-
-                const resultadoNota = await NotaRepository.Criar(
-                    conexao,
-                    dados.venda_id,
-                    dados.numero,
-                    dados.natureza_operacao,
-                    valorTotal,
-                    dados.link_pdf
-                );
-
-                for (const item of itens) {
-                    await NotaRepository.CriarItem(conexao, resultadoNota.insertId, item);
-                }
-
-                return {
-                    nota_id: resultadoNota.insertId,
-                    venda_id: dados.venda_id,
-                    numero: dados.numero,
-                    valor_total: valorTotal,
-                    status: "emitida" as const,
-                    link_pdf: dados.link_pdf,
-                    quantidade_itens: itens.length
-                };
-            });
-        } catch (erro) {
-            if (numeroRepetido(erro)) {
-                throw criarErro(`Já existe uma nota com o número ${dados.numero}.`, 409);
-            }
-            throw erro;
+        if (!venda) {
+            throw criarErro("Venda não encontrada.", 404);
         }
-    },
 
-    // GET /notas: tabela de notas do painel (o MySQL devolve DECIMAL como texto)
+        if (await NotaRepository.VerificarNotaEmitida(conexao, vendaId)) {
+            throw criarErro("Esta venda já possui uma nota registrada.", 409);
+        }
+
+        const itens = await NotaRepository.BuscarItensVenda(conexao, vendaId);
+
+        if (itens.length === 0) {
+            throw criarErro("A venda não possui produtos.", 400);
+        }
+
+        // Número fictício, único por venda.
+        const numero = `NF-DEMO-${String(vendaId).padStart(6, "0")}`;
+
+        if (await NotaRepository.VerificarNumeroExistente(conexao, numero)) {
+            throw criarErro(`O número demonstrativo ${numero} já existe.`, 409);
+        }
+
+        const valorTotal = Number(venda.valor_total);
+
+        const resultadoNota = await NotaRepository.Criar(
+            conexao,
+            vendaId,
+            numero,
+            NATUREZA_PADRAO,
+            valorTotal,
+            "/notas/nota-demonstrativa.pdf"
+        );
+
+        // Copia os mesmos produtos e valores da venda para a nota.
+        for (const item of itens) {
+            await NotaRepository.CriarItem(
+                conexao,
+                resultadoNota.insertId,
+                item
+            );
+        }
+
+        return {
+            nota_id: resultadoNota.insertId,
+            venda_id: vendaId,
+            numero,
+            valor_total: valorTotal,
+            status: "emitida" as const,
+            link_pdf: "/notas/nota-demonstrativa.pdf",
+            quantidade_itens: itens.length
+        };
+    },
+    // GET /notas: lista as notas demonstrativas vinculadas às vendas (DECIMAL vem como texto).
     async Listar() {
         const notas = await NotaRepository.Listar();
 
@@ -114,18 +108,26 @@ const NotaService = {
                 throw criarErro("Nota fiscal não encontrada.", 404);
             }
 
-            if (nota.status === "cancelada") {
-                throw criarErro(`A nota ${nota.numero} já está cancelada.`, 409);
-            }
+        if (nota.status === "cancelada") {
+            throw criarErro(`A nota ${nota.numero} já está cancelada.`, 409);
+        }
 
-            await NotaRepository.Cancelar(conexao, id);
+        // Uma venda não pode ficar sem sua nota demonstrativa.
+        if (nota.status === "emitida") {
+            throw criarErro(
+                "Notas demonstrativas não podem ser canceladas nesta versão.",
+                409
+            );
+        }
+
+        await NotaRepository.Cancelar(conexao, id);
 
             return { id, numero: nota.numero, status: "cancelada" as const };
         });
     },
 
-    // PATCH /notas/:id/link: trocar ou apagar o link do PDF (só de nota emitida)
-    async AtualizarLink(id: number, linkPdf: string | null) {
+    // PATCH /notas/:id/link: atualizar o caminho local ou a URL do PDF (só de nota emitida)
+    async AtualizarLink(id: number, linkPdf: string) {
         return await emTransacao(async (conexao) => {
             const nota = await NotaRepository.BuscarParaAtualizar(conexao, id);
 

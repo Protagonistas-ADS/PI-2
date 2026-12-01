@@ -14,7 +14,12 @@ import {
     AcoesCarrinho,
 } from "./style";
 
-import { formatarPreco, QUANTIDADE_MAXIMA_ITEM } from "../../../utils/produto";
+import {
+    formatarPreco,
+    QUANTIDADE_MAXIMA_ITEM,
+    urlImagemProduto,
+    usarImagemPadrao,
+} from "../../../utils/produto";
 import type { ItemJanela } from "../../../types/pedido";
 
 interface ModalCarrinhoProps {
@@ -70,55 +75,69 @@ function ModalCarrinho({
                 ) : (
                     itens.map((item) => (
                         <ItemProduto key={item.produto.id}>
-                            <h3>{item.produto.nome}</h3>
-
-                            <div className="controle-quantidade">
-                                {!(aoDiminuir && aoAumentar) && (
-                                    <span>Quantidade: {item.quantidade}</span>
+                            <div className={`conteudo-produto ${item.produto.imagem !== undefined ? "com-imagem" : ""}`}>
+                                {item.produto.imagem !== undefined && (
+                                    <img
+                                        className="imagem-produto"
+                                        src={urlImagemProduto(item.produto.imagem)}
+                                        alt={item.produto.nome}
+                                        loading="lazy"
+                                        onError={usarImagemPadrao}
+                                    />
                                 )}
 
-                                {aoDiminuir && aoAumentar && (
-                                    <div className="botoes-quantidade">
-                                        <button
-                                            type="button"
-                                            onClick={() => aoDiminuir(item.produto.id)}
-                                            aria-label={`Diminuir quantidade de ${item.produto.nome}`}
-                                        >
-                                            <FiMinus />
-                                        </button>
+                                <div className="detalhes-produto">
+                                    <h3>{item.produto.nome}</h3>
 
-                                        <span>{item.quantidade}</span>
+                                    <div className="controle-quantidade">
+                                        {!(aoDiminuir && aoAumentar) && (
+                                            <span>Quantidade: {item.quantidade}</span>
+                                        )}
 
-                                        <button
-                                            type="button"
-                                            onClick={() => aoAumentar(item.produto.id)}
-                                            disabled={item.quantidade >= QUANTIDADE_MAXIMA_ITEM}
-                                            aria-label={`Aumentar quantidade de ${item.produto.nome}`}
-                                        >
-                                            <FiPlus />
-                                        </button>
+                                        {aoDiminuir && aoAumentar && (
+                                            <div className="botoes-quantidade">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => aoDiminuir(item.produto.id)}
+                                                    aria-label={`Diminuir quantidade de ${item.produto.nome}`}
+                                                >
+                                                    <FiMinus />
+                                                </button>
+
+                                                <span>{item.quantidade}</span>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => aoAumentar(item.produto.id)}
+                                                    disabled={item.quantidade >= QUANTIDADE_MAXIMA_ITEM}
+                                                    aria-label={`Aumentar quantidade de ${item.produto.nome}`}
+                                                >
+                                                    <FiPlus />
+                                                </button>
+                                            </div>
+                                        )}
+
+                                        {aoRemover && (
+                                            <button
+                                                className="botao-remover"
+                                                type="button"
+                                                onClick={() => aoRemover(item.produto.id)}
+                                            >
+                                                <FiTrash2 />
+                                                Remover
+                                            </button>
+                                        )}
                                     </div>
-                                )}
 
-                                {aoRemover && (
-                                    <button
-                                        className="botao-remover"
-                                        type="button"
-                                        onClick={() => aoRemover(item.produto.id)}
-                                    >
-                                        <FiTrash2 />
-                                        Remover
-                                    </button>
-                                )}
+                                    <p>
+                                        Preço Unitário: {formatarPreco(item.produto.preco_unitario)}
+                                    </p>
+
+                                    <strong>
+                                        Subtotal: {formatarPreco(item.produto.preco_unitario * item.quantidade)}
+                                    </strong>
+                                </div>
                             </div>
-
-                            <p>
-                                Preço Unitário: {formatarPreco(item.produto.preco_unitario)}
-                            </p>
-
-                            <strong>
-                                Subtotal: {formatarPreco(item.produto.preco_unitario * item.quantidade)}
-                            </strong>
                         </ItemProduto>
                     ))
                 )}

@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { FiRefreshCw, FiX } from "react-icons/fi";
 
 import ModalCarrinho from "../../../components/Modais/ModalCarrinho";
-import ModalNota from "../componentes/ModalNota";
 
 import { listarVendas } from "../../../services/vendaApi";
 import { listarItensPedidoAdmin } from "../../../services/pedidoApi";
@@ -20,8 +19,6 @@ import {
     CabecalhoPagina,
     SecaoAdmin,
     TopoSecao,
-    Filtros,
-    BotaoFiltro,
     BotaoAtualizar,
     BarraBusca,
     ResumoLista,
@@ -30,13 +27,10 @@ import {
     TabelaAdmin
 } from "../style";
 
-type FiltroNota = "todas" | "com_nota" | "sem_nota";
-
-const NOME_FILTRO: Record<FiltroNota, string> = {
-    todas: "Todas",
-    com_nota: "Com nota",
-    sem_nota: "Sem nota"
-};
+import {
+    formatarCodigo,
+    correspondeCodigo
+} from "../../../utils/codigos";
 
 type Ordem = "recentes" | "antigas" | "maior_valor" | "menor_valor";
 
@@ -62,9 +56,6 @@ function ordenar(lista: Venda[], ordem: Ordem) {
     }
 }
 
-function temNota(venda: Venda) {
-    return venda.nota_id !== null;
-}
 
 // Tabela de vendas: cada pedido entregue vira uma venda (automático).
 // Daqui o admin registra a nota fiscal emitida no Emitte.
@@ -73,13 +64,12 @@ function Vendas() {
     const [carregando, setCarregando] = useState(true);
     const [erroCarregamento, setErroCarregamento] = useState("");
 
-    const [filtroNota, setFiltroNota] = useState<FiltroNota>("todas");
+
     const [busca, setBusca] = useState("");
     const [dataInicio, setDataInicio] = useState("");
     const [dataFim, setDataFim] = useState("");
     const [ordem, setOrdem] = useState<Ordem>("recentes");
 
-    const [vendaParaNota, setVendaParaNota] = useState<Venda | null>(null);
     const [pedidoAberto, setPedidoAberto] = useState<{ id: number; itens: ItemJanela[] } | null>(null);
 
     const carregar = useCallback(async () => {
@@ -118,32 +108,24 @@ function Vendas() {
             if (!dentroDoPeriodo(venda.data_venda, dataInicio, dataFim)) return false;
             if (!termo) return true;
 
-            return String(venda.id) === termo
-                || String(venda.pedido_id) === termo
+            return correspondeCodigo(venda.id, termo)
+                || correspondeCodigo(venda.pedido_id, termo)
                 || contemTermo(termo, venda.cliente_nome, venda.cliente_email, venda.nota_numero);
         });
     }, [vendas, busca, dataInicio, dataFim]);
 
-    const vendasVisiveis = useMemo(() => {
-        const filtradas = vendasBuscadas.filter((venda) =>
-            filtroNota === "todas" || (filtroNota === "com_nota" ? temNota(venda) : !temNota(venda))
+        const vendasVisiveis = useMemo(
+            () => ordenar(vendasBuscadas, ordem),
+            [vendasBuscadas, ordem]
         );
 
-        return ordenar(filtradas, ordem);
-    }, [vendasBuscadas, filtroNota, ordem]);
 
-    function contar(opcao: FiltroNota) {
-        if (opcao === "todas") return vendasBuscadas.length;
-        return vendasBuscadas.filter((venda) => (opcao === "com_nota" ? temNota(venda) : !temNota(venda))).length;
-    }
-
-    const temFiltro = filtroNota !== "todas" || busca.trim() !== "" || dataInicio !== "" || dataFim !== "";
+    const temFiltro = busca.trim() !== "" || dataInicio !== "" || dataFim !== "";
     const periodoInvalido = dataInicio !== "" && dataFim !== "" && dataInicio > dataFim;
     const valorVisivel = vendasVisiveis.reduce((total, venda) => total + venda.valor_total, 0);
     const ticketMedio = vendasVisiveis.length > 0 ? valorVisivel / vendasVisiveis.length : 0;
 
     function limparFiltros() {
-        setFiltroNota("todas");
         setBusca("");
         setDataInicio("");
         setDataFim("");
@@ -154,7 +136,7 @@ function Vendas() {
         <>
             <CabecalhoPagina>
                 <h1>Vendas</h1>
-                <p>Cada pedido entregue vira uma venda automaticamente. Registre aqui a nota fiscal emitida no Emitte.</p>
+                <p>Cada pedido entregue gera automaticamente uma venda e sua nota fiscal demonstrativa.</p>
             </CabecalhoPagina>
 
             {carregando && <Mensagem>Carregando as vendas...</Mensagem>}
@@ -173,7 +155,7 @@ function Vendas() {
                     <TopoSecao>
                         <div>
                             <h2>Lista de vendas</h2>
-                            <p>Vendas sem nota mostram o botão "Emitir nota".</p>
+                            <p>Todas as vendas possuem uma nota fiscal demonstrativa associada.</p>
                         </div>
                         <BotaoAtualizar type="button" onClick={carregar}>
                             <FiRefreshCw /> Atualizar
@@ -222,20 +204,6 @@ function Vendas() {
                         </BotaoAtualizar>
                     </BarraBusca>
 
-                    <Filtros role="group" aria-label="Filtrar vendas pela nota fiscal">
-                        {(Object.keys(NOME_FILTRO) as FiltroNota[]).map((opcao) => (
-                            <BotaoFiltro
-                                key={opcao}
-                                type="button"
-                                $ativo={filtroNota === opcao}
-                                aria-pressed={filtroNota === opcao}
-                                onClick={() => setFiltroNota(opcao)}
-                            >
-                                {NOME_FILTRO[opcao]} ({contar(opcao)})
-                            </BotaoFiltro>
-                        ))}
-                    </Filtros>
-
                     {periodoInvalido ? (
                         <Mensagem>A data inicial é depois da data final. Ajuste o período.</Mensagem>
                     ) : vendasVisiveis.length === 0 ? (
@@ -275,13 +243,13 @@ function Vendas() {
                                             <tr key={venda.id}>
                                                 <td data-rotulo="Venda">
                                                     <div>
-                                                        <strong>nº {venda.id}</strong>
+                                                        <strong>{formatarCodigo(venda.id)}</strong>
                                                         <span className="detalhe">em <span className="sem-quebra">{formatarData(venda.data_venda)}</span></span>
                                                     </div>
                                                 </td>
                                                 <td data-rotulo="Pedido">
                                                     <div>
-                                                        <strong>nº {venda.pedido_id}</strong>
+                                                        <strong>{formatarCodigo(venda.pedido_id)}</strong>
                                                         <button
                                                             type="button"
                                                             className="botao-itens"
@@ -298,26 +266,16 @@ function Vendas() {
                                                     </div>
                                                 </td>
                                                 <td data-rotulo="Valor">{formatarPreco(venda.valor_total)}</td>
-                                                <td data-rotulo="Nota fiscal">
-                                                    {temNota(venda)
-                                                        ? <span className="status status-emitida">{venda.nota_numero}</span>
-                                                        : <span className="status status-sem-nota">Sem nota</span>}
-                                                </td>
-                                                <td data-rotulo="Ações">
-                                                    {temNota(venda) ? (
-                                                        <Link to="/admin/notas" className="link-pdf">Ver notas</Link>
-                                                    ) : (
-                                                        <div className="acoes">
-                                                            <button
-                                                                type="button"
-                                                                className="acao-avancar"
-                                                                onClick={() => setVendaParaNota(venda)}
-                                                            >
-                                                                Emitir nota
-                                                            </button>
-                                                        </div>
-                                                    )}
-                                                </td>
+                                                    <td data-rotulo="Nota fiscal">
+                                                        <span className="status status-emitida">
+                                                            {venda.nota_numero ?? "Nota não encontrada"}
+                                                        </span>
+                                                    </td>
+                                                        <td data-rotulo="Ações">
+                                                            <Link to="/admin/notas" className="link-pdf">
+                                                                Ver notas
+                                                            </Link>
+                                                        </td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -328,19 +286,11 @@ function Vendas() {
                 </SecaoAdmin>
             )}
 
-            {vendaParaNota && (
-                <ModalNota
-                    modo={{ tipo: "emitir", venda: vendaParaNota }}
-                    aoFechar={() => setVendaParaNota(null)}
-                    aoSalvar={carregar}
-                />
-            )}
-
             {pedidoAberto && (
                 <ModalCarrinho
                     itens={pedidoAberto.itens}
                     aoFechar={() => setPedidoAberto(null)}
-                    titulo={`Produtos do pedido nº ${pedidoAberto.id}`}
+                    titulo={`Produtos do pedido ${formatarCodigo(pedidoAberto.id)}`}
                 />
             )}
         </>

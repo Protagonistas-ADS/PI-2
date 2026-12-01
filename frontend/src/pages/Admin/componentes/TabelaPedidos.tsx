@@ -2,6 +2,7 @@ import { NOME_STATUS_PEDIDO, type PedidoComCliente, type NovoStatusPedido } from
 import { PROXIMO_PASSO, emAndamento, ehHoje } from "../../../utils/pedidoAdmin";
 import { formatarData } from "../../../utils/filtrosAdmin";
 import { formatarPreco } from "../../../utils/produto";
+import { formatarCodigo } from "../../../utils/codigos";
 
 import { RolagemTabela, TabelaAdmin } from "../style";
 
@@ -40,7 +41,7 @@ function TabelaPedidos({ pedidos, pedidoOcupado, aoMudarStatus, aoAbrirItens }: 
                             <tr key={pedido.id}>
                                 <td data-rotulo="Pedido">
                                     <div>
-                                        <strong>nº {pedido.id}</strong>
+                                        <strong>{formatarCodigo(pedido.id)}</strong>
                                         <span className="detalhe">feito em <span className="sem-quebra">{formatarData(pedido.criado_em)}</span></span>
                                     </div>
                                 </td>

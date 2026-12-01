@@ -21,7 +21,7 @@
 ![Entrega](https://img.shields.io/badge/entrega-24%2F11%2F2026-orange?style=flat-square)
 ![Rotas](https://img.shields.io/badge/rotas_da_API-30-informational?style=flat-square)
 ![Telas](https://img.shields.io/badge/telas-15-informational?style=flat-square)
-![PRs](https://img.shields.io/badge/pull_requests-54-8957e5?style=flat-square)
+![PRs](https://img.shields.io/badge/pull_requests-53-8957e5?style=flat-square)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green?style=flat-square)
 
 <br>
@@ -102,7 +102,7 @@ Landing page confiável e catálogo aberto a qualquer pessoa
 Carrinho e pedido pelo site, com data de retirada
 
 📦 **Gestão**<br>
-Painel com pedidos, estoque, vendas, notas fiscais e usuários
+Painel com pedidos, estoque, vendas, notas demonstrativas e usuários
 
 </td>
 </tr>
@@ -120,7 +120,7 @@ Entregar um sistema **profissional, confiável e fácil de usar** que:
 1. **Divulgue** a empresa e os produtos na internet, com os dados oficiais (CNPJ, endereço, WhatsApp, horário);
 2. **Receba pedidos** sem depender de mensagens soltas no WhatsApp;
 3. **Controle o estoque** com histórico de cada entrada e saída (quem fez, quando, por quê e de qual pedido);
-4. **Organize o ciclo comercial** inteiro: pedido → venda → nota fiscal;
+4. **Organize o ciclo comercial** inteiro: pedido → venda → nota demonstrativa gerada automaticamente;
 5. Seja **seguro** desde a base: senhas criptografadas, permissões conferidas no servidor e validação de todos os dados.
 
 <a id="problema"></a>
@@ -142,7 +142,7 @@ Entregar um sistema **profissional, confiável e fácil de usar** que:
 | 🔌 Rotas da API | 🖥️ Telas | 🗄️ Tabelas | 🔀 Pull Requests | 🧾 Commits | 🪜 Etapas da reforma | 🧪 Passos no roteiro de teste |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 <!-- METRICAS-AUTOMATICAS:INICIO -->
-| **30** | **15** | **8** | **54** | **243** | **12** | **~60** |
+| **30** | **15** | **8** | **54** | **242** | **12** | **~60** |
 <!-- METRICAS-AUTOMATICAS:FIM -->
 <sub>Commits na branch principal, excluindo as atualizações automáticas desta tabela. Pull Requests abertos e fechados.</sub>
 
@@ -172,7 +172,7 @@ pie showData
 
 - 🏠 Landing page com produtos, "Como funciona o pedido", "Sobre" e mapa
 - 🛍️ **Catálogo aberto**, com preço e "Disponível" / "Esgotado"
-- 🔎 "Saber mais": janela só com os detalhes do produto
+- 🔎 "Saber mais": janela com descrição, medidas, capacidades de carga e entradas de cada palete
 - ➕ Escolher a quantidade e **adicionar ao carrinho** direto no card
 - 🛒 Página do carrinho (o carrinho fica guardado no navegador)
 - 💬 Botões de WhatsApp com mensagem pronta
@@ -200,8 +200,8 @@ pie showData
 - 📋 Mudar status: confirmar → pronto → entregue, ou cancelar
 - 🔎 Tabela de **pedidos** com busca, status, período, ordenação e soma
 - 📦 **Movimentações**: histórico + entrada/saída manual com motivo
-- 💰 **Vendas**: total, média e "Emitir nota"
-- 🧾 **Notas fiscais**: status, link do PDF, editar link e cancelar
+- 💰 **Vendas**: total, média, consulta dos itens e nota demonstrativa gerada automaticamente
+- 🧾 **Notas demonstrativas**: número identificador, status, PDF local e edição do link
 - 👥 **Usuários**: perfil, nº de pedidos e total comprado
 - 👤 Perfil do administrador
 
@@ -217,11 +217,11 @@ pie showData
 | Tela | O que dá para fazer |
 |------|---------------------|
 | **Dashboard** | 4 cartões (pendentes · a retirar hoje · estoque baixo ≤ 10 un. · vendas do mês) + lista de pedidos em andamento com filtros (Todos/Pendentes/Confirmados/Prontos), cliente, observação, data de retirada ("Hoje" destacado), itens em janela e botões de status com confirmação antes de cancelar e de entregar |
-| **Pedidos** | Todos os status; busca por nº ("12" ou "nº 12"), nome ou e-mail, sem diferenciar acento; período "Feito de / Até"; chips de status com contagem; ordenação por data ou valor; "Mostrando X de Y · soma" |
+| **Pedidos** | Todos os status; busca por código (ex.: "12" ou "000012"), nome ou e-mail, sem diferenciar acento; período "Feito de / Até"; chips de status com contagem; ordenação por data ou valor; "Mostrando X de Y · soma" |
 | **Usuários** | Busca por nome/e-mail; filtro Clientes/Administradores; ordenação por cadastro, nome, mais pedidos ou maior valor comprado. A senha nunca sai do banco |
 | **Movimentações** | Formulário de entrada/saída com saldo atual, prévia "Estoque fica em X", aviso de estoque insuficiente e confirmação antes da saída; histórico com busca, produto, período e chips Todas/Entradas/Saídas/Manuais |
-| **Vendas** | Busca por venda/pedido/cliente/nota; período; Com/Sem nota; total e média; itens em janela; "Emitir nota" para vendas sem nota |
-| **Notas fiscais** | Emitidas/Canceladas; soma das emitidas; "Abrir PDF" (nova aba, com `noopener`); adicionar/editar link; cancelar com confirmação (a venda volta a aceitar uma nota nova) |
+| **Vendas** | Busca por venda/pedido/cliente/nota; período; Com/Sem nota; total e média; itens em janela; cada venda possui nota demonstrativa gerada automaticamente |
+| **Notas demonstrativas** | Emitidas/Canceladas; soma das emitidas; abrir PDF local; editar link; notas emitidas não podem ser canceladas nesta versão |
 | **Perfil** | Trocar nome e senha (pede a senha atual); mostra a data de criação da conta |
 
 </details>
@@ -242,7 +242,7 @@ flowchart LR
     K -- "login de cliente" --> P["📦 Pedido<br/>pendente"]
     P -- "admin confirma" --> E["📉 Estoque baixa<br/>+ movimentação"]
     E --> R["📍 Pronto para<br/>retirada"] -- "cliente retira" --> VD["💰 Venda<br/>(automática)"]
-    VD --> NF["🧾 Nota fiscal<br/>(Emitte + link)"]
+    VD --> NF["🧾 Nota demonstrativa<br/>(PDF local, sem validade fiscal)"]
 
     style V fill:#e0f2fe,stroke:#0284c7,color:#111
     style P fill:#fef3c7,stroke:#d97706,color:#111
@@ -262,8 +262,7 @@ flowchart TD
     C1 --> S["📦 Separar → Marcar pronto"]
     S --> ENT["🤝 Cliente retirou → Entregue"]
     ENT --> V["💰 Venda criada sozinha"]
-    V --> EM["🧾 Emitir a NF no Emitte"]
-    EM --> REG["🔗 Registrar número e link do PDF"]
+    V --> NF["🧾 Gerar nota demonstrativa<br/>automaticamente"]
     D --> EB{"Estoque<br/>baixo?"}
     EB -- "sim" --> LOTE["📥 Entrada manual:<br/>'Chegada de lote do fornecedor'"]
     D --> AV["📤 Saída manual:<br/>avaria, ajuste de inventário"]
@@ -295,7 +294,7 @@ stateDiagram-v2
 | Cliente envia | Confere se cada produto existe, está ativo e tem estoque; grava `pedido` + `pedido_item` com o preço do momento. **O estoque ainda não muda** |
 | Admin **confirma** | Confere o estoque de novo e grava uma **saída** por item ("Confirmação do pedido nº X"), com o admin como responsável |
 | Admin **cancela** um confirmado/pronto | Grava uma **entrada** por item ("Cancelamento do pedido nº X (estoque devolvido)") |
-| Admin marca **entregue** | Cria a **venda** com o valor total do pedido |
+| Admin marca **entregue** | Cria a **venda** e sua **nota demonstrativa**, incluindo os itens e o vínculo com o PDF local, na mesma transação |
 | Fora da ordem (ex.: pendente → entregue) | Recusado com `409` e mensagem em português |
 
 > [!IMPORTANT]
@@ -613,7 +612,7 @@ erDiagram
 | `pedido` | Pedido do cliente | `status`: pendente, confirmado, pronto_retirada, entregue, cancelado; `previsao_busca` e `observacao` opcionais |
 | `pedido_item` | Itens do pedido | Guarda o **preço do momento** (mudar o preço depois não altera pedidos antigos) |
 | `venda` | Venda de um pedido entregue | `pedido_id` único: um pedido gera no máximo uma venda |
-| `nota` / `nota_item` | Nota fiscal emitida no Emitte | `numero` único (nem cancelada reaproveita); só **uma emitida** por venda; `link_pdf` só `http/https` |
+| `nota` / `nota_item` | Nota demonstrativa vinculada à venda | Número `NF-DEMO-` com código de seis dígitos; uma nota emitida por venda; PDF demonstrativo local |
 | `movimentacao_estoque` | Histórico de entradas e saídas | Responsável (`usuario_id`), `motivo` e pedido de origem (`pedido_id`; manual = vazio) |
 
 `telefone` e `endereco` estão **planejadas** (comentadas no `schema.sql`) para a melhoria futura de telefone no cadastro e frete.
@@ -630,9 +629,11 @@ erDiagram
 | Usuários | 8 | 1 admin + 7 clientes fictícios (empresas e pessoas, com e-mails gmail, hotmail, outlook, yahoo e `.com.br`) |
 | Produtos | 4 registros | 3 ativos no catálogo: Palete Cavinha (R$ 42), Palete Euro (EPAL) (R$ 48) e Palete PBR (R$ 65). O quarto registro está inativo e preserva relacionamentos históricos de demonstração. |
 | Pedidos | 15 | Todos os status: 3 pendentes, 2 confirmados, 2 prontos, 6 entregues, 2 cancelados |
-| Vendas | 6 | 4 com nota e 2 sem nota (para mostrar "Emitir nota") |
-| Notas | 5 | NF-000001 a NF-000005, uma cancelada e reemitida |
+| Vendas | 6 | Todas possuem uma nota demonstrativa emitida |
+| Notas | 7 | 6 emitidas e 1 cancelada, mantida como histórico; documentos com numeração `NF-DEMO-` |
 | Movimentações | 24 | Estoque inicial, lotes, avaria, ajuste, saídas de pedidos e devolução |
+
+> **Importante:** as notas são documentos fictícios de demonstração, sem validade fiscal. O PDF é um arquivo estático de exemplo e não é preenchido dinamicamente com os valores e itens de cada venda. A emissão fiscal oficial continua sendo realizada separadamente pela empresa.
 
 - As datas são **relativas ao dia em que o seed roda** (`NOW() - INTERVAL 10 DAY`): o painel sempre tem "retirar hoje" e "vendas do mês".
 - O estoque de cada produto é **exatamente** a soma das movimentações (entradas − saídas). Apenas os três produtos ativos aparecem no catálogo e entram no alerta de estoque baixo.
@@ -710,7 +711,7 @@ Corpo de `POST /pedidos`:
 </details>
 
 <details>
-<summary><b>🧭 Painel, 💰 Vendas, 🧾 Notas e 📊 Estoque</b> (13, todas só para administrador)</summary>
+<summary><b>🧭 Painel, 💰 Vendas, 🧾 Notas e 📊 Estoque</b> (12, todas só para administrador)</summary>
 
 <br>
 
@@ -718,19 +719,18 @@ Corpo de `POST /pedidos`:
 |:------:|------|-----------|
 | 🟢 `GET` | `/admin/resumo` | `{ pendentes, retirar_hoje, limite_estoque_baixo, estoque_baixo[], vendas_mes }` |
 | 🟢 `GET` | `/admin/usuarios` | Usuários sem senha, com `total_pedidos` e `total_comprado` |
-| 🟢 `GET` | `/vendas` | Vendas com cliente, quantidade e nota emitida (`null` = sem nota) |
-| 🔵 `POST` | `/vendas` | Registrar venda de um pedido `entregue` antigo que ficou sem venda `{ pedido_id }` |
+| 🟢 `GET` | `/vendas` | Vendas com cliente, quantidade e nota demonstrativa vinculada |
+| 🔵 `POST` | `/vendas` | Registrar venda de um pedido entregue antigo; a nota demonstrativa é criada automaticamente na mesma transação |
 | 🟢 `GET` | `/notas` | Notas com venda, pedido e cliente |
-| 🔵 `POST` | `/notas` | `{ venda_id, numero, natureza_operacao?, link_pdf? }` → `201` |
-| 🟠 `PATCH` | `/notas/:id/link` | Trocar ou apagar o link do PDF |
-| 🟠 `PATCH` | `/notas/:id/cancelar` | Cancelar a nota (fica no histórico) |
+| 🟠 `PATCH` | `/notas/:id/link` | Trocar o link do PDF por um caminho local permitido ou uma URL HTTP/HTTPS |
+| 🟠 `PATCH` | `/notas/:id/cancelar` | Rota histórica; notas demonstrativas emitidas não podem ser canceladas nesta versão (`409`) |
 | 🟢 `GET` | `/estoque` | Saldo de todos os produtos |
 | 🟢 `GET` | `/estoque/movimentacoes` | Histórico com `responsavel_nome`, `motivo` e `pedido_id` |
 | 🟢 `GET` | `/estoque/movimentacoes/:id` | Saldo e histórico de um produto |
 | 🔵 `POST` | `/estoque/entrada` | `{ produto_id, quantidade, motivo }` (motivo de 3 a 255 caracteres) |
 | 🔵 `POST` | `/estoque/saida` | Mesmo corpo; saída maior que o saldo → `409` |
 
-Regras das notas: número até 30 caracteres (letras, números, `.`, `/`, `-`) e nunca repetido → `409`; `link_pdf` só aceita `http://` ou `https://` (bloqueia `javascript:`) → `400`; venda que já tem nota emitida → `409`. O responsável de cada movimentação vem **do token**, nunca do corpo da requisição.
+**Regras das notas demonstrativas:** cada venda recebe automaticamente uma nota na mesma transação em que é registrada. O número segue o padrão `NF-DEMO-000001`, e o PDF padrão fica em `/notas/nota-demonstrativa.pdf`. O caminho local permitido ou uma URL HTTP/HTTPS pode ser atualizado; links `javascript:` são bloqueados. Uma venda que já possui nota emitida não recebe outra (`409`). Notas demonstrativas emitidas não podem ser canceladas nesta versão. O responsável de cada movimentação vem **do token**, nunca do corpo da requisição.
 
 </details>
 
@@ -801,10 +801,10 @@ Capturas com os dados do `seed.sql` (todas em [`docs/prints/`](docs/prints)).
 </tr>
 <tr>
 <td align="center"><img src="docs/prints/08-movimentacoes.png" alt="Movimentações"><br><sub><b>Movimentações</b>: quem, quando, por quê e de qual pedido</sub></td>
-<td align="center"><img src="docs/prints/09-vendas.png" alt="Vendas"><br><sub><b>Vendas</b>: total, média e "Emitir nota"</sub></td>
+<td align="center"><img src="docs/prints/09-vendas.png" alt="Vendas"><br><sub><b>Vendas</b>: total, média e notas demonstrativas vinculadas automaticamente</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/prints/10-notas.png" alt="Notas fiscais"><br><sub><b>Notas fiscais</b>: status e link do PDF no Emitte</sub></td>
+<td align="center"><img src="docs/prints/10-notas.png" alt="Notas demonstrativas"><br><sub><b>Notas demonstrativas</b>: status, PDF local e edição do link</sub></td>
 <td align="center"><img src="docs/prints/11-usuarios.png" alt="Usuários"><br><sub><b>Usuários</b>: perfil, nº de pedidos e total comprado</sub></td>
 </tr>
 </table>
@@ -818,6 +818,31 @@ Capturas com os dados do `seed.sql` (todas em [`docs/prints/`](docs/prints)).
 <img src="docs/prints/03-login.png" alt="Login" width="62%">
 &nbsp;
 <img src="docs/prints/12-celular-catalogo.png" alt="Catálogo no celular" width="22%">
+</p>
+
+</details>
+
+<details>
+<summary><b>🛒 Carrinho e validação técnica</b></summary>
+
+<br>
+
+<table>
+<tr>
+<td width="50%" align="center">
+<img src="docs/prints/13-modal-carrinho.png" alt="Modal do carrinho com imagens dos produtos">
+<br><sub><b>Modal do carrinho</b>: miniaturas dos produtos</sub>
+</td>
+<td width="50%" align="center">
+<img src="docs/prints/14-finalizacao-mobile.png" alt="Finalização do pedido no celular">
+<br><sub><b>Finalização no celular</b>: imagens sem cortes e layout responsivo</sub>
+</td>
+</tr>
+</table>
+
+<p align="center">
+<img src="docs/prints/15-validacao-tecnica.png" alt="Painel de validação técnica do projeto" width="90%">
+<br><sub><b>Validação técnica</b>: TypeScript, build do frontend e backend e verificação do Git</sub>
 </p>
 
 </details>
@@ -913,6 +938,11 @@ flowchart TD
 | 🔎 **Divulgação (SEO)** | Título da aba, `meta description`, Open Graph e favicon leve |
 | 🧭 **Página 404** | Site e painel têm a sua, com botões para voltar |
 | 📄 **Testes manuais** | [Roteiro de teste](docs/roteiro-de-teste.md) com ~60 passos e resultado esperado, executado inteiro antes da entrega |
+| ⚡ **Divisão de código** | Páginas carregadas sob demanda por rota com `React.lazy` e `Suspense`; SweetAlert2 carregado por `import()` somente quando necessário |
+| 📦 **Bundle principal** | Redução de aproximadamente 577,5 KB para 332,32 KB (cerca de 42,5%); tamanho gzip atual de 104,83 KB, sem aviso de chunk acima de 500 KB |
+| 🧪 **Frontend** | `npm run typecheck` e `npm run build` executados com sucesso; build transformou 181 módulos |
+| ⚙️ **Backend** | `npm run build` executado com sucesso (`npx tsc`, sem erros) |
+| 🧹 **Git** | `git diff --check` executado sem apontar problemas de formatação |
 
 <div align="right"><a href="#topo">⬆️ voltar ao topo</a></div>
 
@@ -967,7 +997,7 @@ Na reta final (20 a 22/11), o projeto passou por uma **reforma em 12 etapas** pa
 | **Painel do admin** completo (7 telas) | Gestão: dashboard, pedidos, notas, vendas, movimentações, usuários e perfil |
 | Baixa de estoque na **confirmação** | Estoque sempre coerente com os pedidos |
 | Movimentação com **responsável, motivo e pedido** | Rastreabilidade |
-| Nota com **status e link do Emitte** | Integra com o que a loja já usa |
+| Nota demonstrativa gerada automaticamente, com **status e PDF local** | Documento vinculado à venda; emissão fiscal oficial permanece fora do sistema |
 | **Segurança**: CORS, Helmet, limite de login | Proteção desde a base |
 | Seed rico, prints, diagramas e roteiros | Demonstração e documentação |
 
@@ -1015,7 +1045,7 @@ Na reta final (20 a 22/11), o projeto passou por uma **reforma em 12 etapas** pa
 | Baixar estoque na **confirmação** (não no pedido) | Pedido pode não ser aceito | Não "prende" estoque de pedido que não vai sair | O estoque pode acabar entre pedir e confirmar (o servidor confere de novo) |
 | **Esconder** o estoque do cliente | Sigilo comercial | Concorrente não descobre o estoque | O cliente só sabe que não tem a quantidade ao enviar |
 | **Desativar** em vez de apagar produto | Preservar o histórico | Pedidos e notas antigos continuam certos | A tabela só cresce |
-| Nota no **Emitte** + link | Emitir NF-e exige certificado digital e SEFAZ | Usa o que a loja já usa, sem risco fiscal | Um passo manual para o admin |
+| Nota demonstrativa automática + PDF local | Demonstrar o vínculo entre venda e documento sem simular integração fiscal | Identificador fictício e consulta no sistema | Emissão fiscal oficial permanece fora do sistema |
 | **Retirada na loja**, sem pagamento online | Venda B2B com retirada e pagamento combinado | Fluxo simples e real | Sem pagamento pelo site |
 | Limite de login **em memória** | Sem servidor extra (Redis) | Zero configuração | Zera ao reiniciar; não serve para vários servidores |
 | Filtros **na tela**, sem paginação | Volume pequeno de dados | Busca instantânea, sem rotas novas | Não escala para milhares de registros |
@@ -1088,7 +1118,6 @@ flowchart LR
 | [🧱 Classes](docs/diagramas.md#3-diagrama-de-classes) | Classes do domínio e como viram as camadas do back-end |
 | [🔁 Ciclo do pedido](docs/diagramas.md#4-ciclo-de-vida-do-pedido) | Os status e o que cada mudança faz no estoque e nas vendas |
 | [🧪 Roteiro de teste](docs/roteiro-de-teste.md) | Fluxo completo (visitante, cliente, admin, segurança e celular) com resultado esperado |
-| [🎤 Roteiro de apresentação](docs/roteiro-de-apresentacao.md) | Ordem da demo, quem fala, tempo e perguntas prováveis |
 
 <details>
 <summary><b>📌 Requisitos principais (resumo)</b></summary>
@@ -1103,7 +1132,7 @@ flowchart LR
 | **RF04** | O administrador deve mudar o status do pedido seguindo o fluxo |
 | **RF05** | O estoque deve baixar ao confirmar e voltar ao cancelar um pedido confirmado |
 | **RF06** | O administrador deve registrar entradas e saídas manuais com motivo |
-| **RF07** | Entregar um pedido deve gerar a venda; a venda pode receber uma nota fiscal |
+| **RF07** | Entregar um pedido deve gerar a venda e sua nota demonstrativa automaticamente, sem validade fiscal |
 | **RF08** | O administrador deve ver tabelas de pedidos, vendas, notas, movimentações e usuários |
 | **RNF01** | Senhas com hash; rotas protegidas por login e perfil no servidor |
 | **RNF02** | Mensagens de erro em português e padrão único de resposta |
@@ -1113,7 +1142,7 @@ flowchart LR
 </details>
 
 > [!NOTE]
-> A emissão oficial da nota fiscal continua no **Emitte** (que a loja já usa, com clientes, produtos e transportadoras cadastrados). O sistema guarda o número, o status e o link do PDF, ligados à venda.
+> Ao registrar a venda, o sistema gera automaticamente um documento demonstrativo fictício, sem validade fiscal, com identificador próprio e vínculo com um PDF local estático. A emissão fiscal oficial continua sendo realizada separadamente pela empresa no **Emitte**.
 
 <div align="right"><a href="#topo">⬆️ voltar ao topo</a></div>
 
@@ -1163,7 +1192,9 @@ Scripts em `backend/src/database/`:
 |---------|-----------|:------------:|
 | `schema.sql` | Cria o banco `PI2` e as tabelas | ✅ Sempre |
 | `seed.sql` | Dados de demonstração (8 usuários, 4 registros de produtos — 3 ativos e 1 inativo —, 15 pedidos, 6 vendas, 5 notas, 24 movimentações) | ✅ Recomendado |
-| `migracao-*.sql` (5 arquivos) | Atualizam bancos **antigos** sem apagar dados (remover cotação, imagens, status do pedido, foto padrão, movimentação/nota) | Só se o banco é antigo |
+| `migracao-*.sql` (9 arquivos) | Atualizações incrementais para bancos já criados, sem apagar dados; inclui a migração das especificações técnicas dos paletes | Conforme a migração |
+
+> Para atualizar somente as descrições em um banco já existente, execute `backend/src/database/migracao-descricoes-tecnicas-paletes.sql`. Em uma instalação nova, o `seed.sql` já insere os textos atualizados.
 
 **Pelo MySQL Workbench (recomendado):**
 
@@ -1346,7 +1377,6 @@ PI-2/
 │   │   └── catalogo-paletes.xlsx  # informações comerciais e técnicas dos produtos
 │   ├── diagramas.md
 │   ├── roteiro-de-teste.md
-│   ├── roteiro-de-apresentacao.md
 │   └── prints/                    # capturas de tela (atualização visual pendente)
 ├── 📁 frontend/
 │   ├── public/              # favicon e Apple Touch Icon
@@ -1428,7 +1458,7 @@ gitGraph
 | Área | Progresso | Pronto |
 |------|-----------|:------:|
 | 🗄️ Banco de dados | `▰▰▰▰▰▰▰▰▰▰` 100% | 8 de 8 tabelas |
-| ⚙️ Back-end | `▰▰▰▰▰▰▰▰▰▰` 100% | 30 de 30 rotas |
+| ⚙️ Back-end | `▰▰▰▰▰▰▰▰▰▰` 100% | 29 de 29 rotas |
 | 🖥️ Front-end | `▰▰▰▰▰▰▰▰▰▰` 100% | 15 de 15 telas |
 | 📝 Documentação | `▰▰▰▰▰▰▰▰▰▰` 100% | README, diagramas, roteiros e prints |
 | 🔭 Melhorias futuras | `▱▱▱▱▱▱▱▱▱▱` | [ver lista](#melhorias-futuras) |
@@ -1514,7 +1544,7 @@ Levantadas durante o projeto e deixadas **de propósito** fora desta entrega, pa
 <td align="center" width="20%">
 <img src="https://img.shields.io/badge/-%F0%9F%8E%A8-1f2937?style=for-the-badge" alt=""><br>
 <b>Gustavo Henrique Teles</b><br>
-<sub>🖥️ Front-end · 🗄️ Banco<br>🛒 Carrinho, pedido, venda e nota fiscal</sub>
+<sub>🖥️ Front-end · 🗄️ Banco<br>🛒 Carrinho, pedido, venda e nota demonstrativa</sub>
 </td>
 <td align="center" width="20%">
 <img src="https://img.shields.io/badge/-%F0%9F%96%A5%EF%B8%8F-1f2937?style=for-the-badge" alt=""><br>

@@ -1,12 +1,9 @@
-
-import Swal from "sweetalert2";
 import { toast } from "react-toastify";
 
+// SweetAlert2 é carregado somente quando algum alerta é solicitado.
+export async function swalSucesso(mensagem: string) {
+    const { default: Swal } = await import("sweetalert2");
 
-
-
-// Swal
-export function swalSucesso(mensagem: string) {
     return Swal.fire({
         title: "Sucesso!",
         text: mensagem,
@@ -16,7 +13,9 @@ export function swalSucesso(mensagem: string) {
     });
 }
 
-export function swalErro(mensagem: string) {
+export async function swalErro(mensagem: string) {
+    const { default: Swal } = await import("sweetalert2");
+
     return Swal.fire({
         title: "Erro!",
         text: mensagem,
@@ -26,7 +25,9 @@ export function swalErro(mensagem: string) {
     });
 }
 
-export function swalAviso(mensagem: string) {
+export async function swalAviso(mensagem: string) {
+    const { default: Swal } = await import("sweetalert2");
+
     return Swal.fire({
         title: "Atenção!",
         text: mensagem,
@@ -37,7 +38,13 @@ export function swalAviso(mensagem: string) {
 }
 
 // Os textos dos botões podem mudar (ex.: "Sim, cancelar pedido" / "Voltar")
-export function swalConfirmacao(mensagem: string, textoConfirmar = "Confirmar", textoVoltar = "Cancelar") {
+export async function swalConfirmacao(
+    mensagem: string,
+    textoConfirmar = "Confirmar",
+    textoVoltar = "Cancelar"
+) {
+    const { default: Swal } = await import("sweetalert2");
+
     return Swal.fire({
         title: "Confirmação",
         text: mensagem,
@@ -49,7 +56,6 @@ export function swalConfirmacao(mensagem: string, textoConfirmar = "Confirmar", 
         cancelButtonColor: "#6b7280",
     });
 }
-
 
 // Toastify
 export function toastSucesso(mensagem: string) {
