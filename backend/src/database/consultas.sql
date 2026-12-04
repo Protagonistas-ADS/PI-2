@@ -140,6 +140,7 @@ ORDER BY pr.preco_unitario DESC;
 -- a partir do histórico de movimentações.
 -- Demonstra: LEFT JOIN, CASE, SUM, GROUP BY e COALESCE.
 -- A consulta ajuda a conferir a consistência do saldo operacional.
+-- Com o schema.sql e o seed.sql atuais, a diferença esperada é zero para cada produto.
 SELECT
     pr.id AS produto_id,
     pr.nome AS produto,
