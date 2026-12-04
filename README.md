@@ -1113,7 +1113,8 @@ flowchart LR
 
 | Documento | O que mostra |
 |-----------|--------------|
-| [🗄️ Modelo do banco](docs/diagramas.md#1-modelo-do-banco-mer--modelo-lógico) | Tabelas, colunas, chaves, ligações e a lista para refazer o MER no BrModelo |
+| [🗄️ Modelo do banco](docs/diagramas.md#1-modelo-do-banco-mer--modelo-lógico) | Tabelas, colunas, chaves e relacionamentos do banco atual |
+| [📚 Documentação de Banco de Dados I](docs/banco-de-dados-I.md) | Escopo, dicionário de dados e análise preliminar de normalização |
 | [🧭 Casos de uso](docs/diagramas.md#2-diagrama-de-casos-de-uso) | O que o visitante, o cliente e o administrador podem fazer |
 | [🧱 Classes](docs/diagramas.md#3-diagrama-de-classes) | Classes do domínio e como viram as camadas do back-end |
 | [🔁 Ciclo do pedido](docs/diagramas.md#4-ciclo-de-vida-do-pedido) | Os status e o que cada mudança faz no estoque e nas vendas |
@@ -1192,6 +1193,7 @@ Scripts em `backend/src/database/`:
 |---------|-----------|:------------:|
 | `schema.sql` | Cria o banco `PI2` e as tabelas | ✅ Sempre |
 | `seed.sql` | Dados de demonstração (8 usuários, 4 registros de produtos — 3 ativos e 1 inativo —, 15 pedidos, 6 vendas, 5 notas, 24 movimentações) | ✅ Recomendado |
+| `consultas.sql` | Sete consultas DQL de leitura para a atividade de Banco de Dados I | Depois do schema e do seed |
 | `migracao-*.sql` (9 arquivos) | Atualizações incrementais para bancos já criados, sem apagar dados; inclui a migração das especificações técnicas dos paletes | Conforme a migração |
 
 > Para atualizar somente as descrições em um banco já existente, execute `backend/src/database/migracao-descricoes-tecnicas-paletes.sql`. Em uma instalação nova, o `seed.sql` já insere os textos atualizados.
@@ -1363,7 +1365,7 @@ PI-2/
 │   └── src/
 │       ├── configs/         # banco (pool), CORS e idioma do Zod
 │       ├── controllers/     # recebem a requisição e respondem
-│       ├── database/        # schema.sql, seed.sql e migrações
+│       ├── database/        # schema.sql, seed.sql, consultas.sql e migrações
 │       ├── middlewares/     # login, perfil, validação, limite e erros
 │       ├── repositories/    # consultas SQL
 │       ├── routes/          # endereços da API
@@ -1375,6 +1377,7 @@ PI-2/
 ├── 📁 docs/
 │   ├── referencias/
 │   │   └── catalogo-paletes.xlsx  # informações comerciais e técnicas dos produtos
+│   ├── banco-de-dados-I.md
 │   ├── diagramas.md
 │   ├── roteiro-de-teste.md
 │   └── prints/                    # capturas de tela (atualização visual pendente)
