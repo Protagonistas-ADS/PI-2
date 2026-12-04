@@ -33,7 +33,7 @@ SELECT
     pr.nome AS produto,
     pi.quantidade,
     pi.preco_unitario,
-    pi.subtotal
+    (pi.quantidade * pi.preco_unitario) AS subtotal_calculado
 FROM pedido_item AS pi
 INNER JOIN pedido AS pe
     ON pe.id = pi.pedido_id
@@ -45,20 +45,22 @@ WHERE pe.status IN ('entregue', 'pronto_retirada')
 ORDER BY pe.id DESC, pr.nome ASC;
 
 
--- 3. Total de vendas e quantidade de vendas por cliente.
+-- 3. Total de vendas (recalculado pelos itens) e quantidade de vendas por cliente.
 -- Demonstra: JOIN, função de agregação, GROUP BY e HAVING.
 SELECT
     u.id AS cliente_id,
     u.nome AS cliente,
-    COUNT(v.id) AS quantidade_vendas,
-    SUM(v.valor_total) AS total_comprado
+    COUNT(DISTINCT v.id) AS quantidade_vendas,
+    SUM(pi.quantidade * pi.preco_unitario) AS total_comprado
 FROM usuario AS u
 INNER JOIN pedido AS pe
     ON pe.cliente_id = u.id
 INNER JOIN venda AS v
     ON v.pedido_id = pe.id
+INNER JOIN pedido_item AS pi
+    ON pi.pedido_id = pe.id
 GROUP BY u.id, u.nome
-HAVING SUM(v.valor_total) >= 500.00
+HAVING SUM(pi.quantidade * pi.preco_unitario) >= 500.00
 ORDER BY total_comprado DESC, u.nome ASC;
 
 
@@ -90,17 +92,17 @@ FROM produto AS pr
 INNER JOIN movimentacao_estoque AS me
     ON me.produto_id = pr.id
 GROUP BY pr.id, pr.nome
-HAVING COUNT(me.id) > 0
+HAVING SUM(CASE WHEN me.tipo = 'saida' THEN me.quantidade ELSE 0 END) >= 10
 ORDER BY pr.nome ASC;
 
 
 -- 5. Histórico de notas demonstrativas emitidas, com venda, pedido e cliente.
--- Demonstra: múltiplos JOINs, WHERE e ORDER BY.
+-- Demonstra: múltiplos JOINs, WHERE, GROUP BY, SUM e ORDER BY.
 SELECT
     n.numero AS numero_demonstrativo,
     n.status,
     n.data_emissao,
-    n.valor_total,
+    SUM(ni.quantidade * ni.preco_unitario) AS total_calculado_itens,
     v.id AS venda_id,
     pe.id AS pedido_id,
     u.nome AS cliente
@@ -111,7 +113,10 @@ INNER JOIN pedido AS pe
     ON pe.id = v.pedido_id
 INNER JOIN usuario AS u
     ON u.id = pe.cliente_id
+INNER JOIN nota_item AS ni
+    ON ni.nota_id = n.id
 WHERE n.status = 'emitida'
+GROUP BY n.id, n.numero, n.status, n.data_emissao, v.id, pe.id, u.nome
 ORDER BY n.data_emissao DESC, n.id DESC;
 
 
