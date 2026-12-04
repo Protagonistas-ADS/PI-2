@@ -234,6 +234,8 @@ Nas tabelas associativas pedido_item e nota_item, os identificadores substitutos
 
 A 3FN requer que os atributos não-chave dependam da chave, da chave inteira e de nada além da chave. O guia da disciplina também destaca que atributos derivados, como total de pedido, não devem ser armazenados como colunas do modelo lógico.
 
+**Distinção importante entre os modelos:** no MER conceitual, os atributos derivados devem ser identificados com a notação própria de atributo derivado do brModelo 3. Na passagem para o modelo lógico-relacional, esses atributos devem ser retirados das tabelas, conforme o checklist do professor. Portanto, os valores listados abaixo precisam ser revisados nos arquivos .brM3 e nos PDFs exportados: sinalizar como derivados no conceitual e não mantê-los como colunas do modelo lógico normalizado.
+
 | Tabela | Atributo a revisar | Motivo | Tratamento proposto para o modelo lógico |
 |---|---|---|---|
 | usuario | — | Não foi identificado atributo calculado na estrutura atual. | Manter os atributos atuais, sujeitos à revisão das dependências. |
