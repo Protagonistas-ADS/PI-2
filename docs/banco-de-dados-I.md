@@ -1,0 +1,311 @@
+# Banco de Dados I — Documentação do PI-2
+
+> **Versão de trabalho para revisão acadêmica — 03/12/2026.** Este documento organiza a documentação do banco da S Ferraretto para a disciplina Banco de Dados I. A análise de normalização é preliminar e sinaliza decisões que precisam ser validadas antes de alterar o banco físico.
+
+## 1. Identificação do projeto
+
+| Campo | Informação |
+|---|---|
+| Instituição | FATEC Indaiatuba |
+| Curso | Análise e Desenvolvimento de Sistemas |
+| Disciplina | Banco de Dados I |
+| Professor | Marlon Palata Fanger Rodrigues |
+| Projeto | Projeto Integrador II (PI-2) |
+| Grupo | Protagonistas ADS |
+| Empresa atendida | S Ferraretto |
+| Razão social | Ferraretto Comércio e Consultoria Empresarial LTDA |
+| Localização | Salto — SP |
+| Integrantes | Yuri Tavares; Antonio Miguel Souza Marques; Gustavo Henrique Teles; Davi Aurélio de Pontes Lopes; Henrique Domingues |
+
+### 1.1 Contexto e problema
+
+O PI-2 é um sistema desenvolvido para uma empresa real que comercializa paletes de madeira. O levantamento de requisitos considerou entrevista com o proprietário e visita ao armazém.
+
+O cenário identificado envolvia divulgação limitada, pedidos recebidos por canais de comunicação e controle de estoque pouco centralizado. O banco de dados dá suporte ao catálogo de produtos, aos pedidos dos clientes, ao acompanhamento do pedido, ao controle de movimentações de estoque, ao registro das vendas e ao histórico de notas demonstrativas.
+
+As notas armazenadas pelo PI-2 são **demonstrativas e não possuem validade fiscal**. A emissão fiscal oficial permanece fora do sistema e é realizada separadamente pela empresa.
+
+## 2. Escopo do banco de dados
+
+### 2.1 Dentro do escopo
+
+- Cadastro de usuários, diferenciando clientes e administradores.
+- Cadastro e disponibilidade dos produtos comercializados.
+- Registro de pedidos e seus itens, preservando o preço praticado no momento do pedido.
+- Acompanhamento dos estados do pedido.
+- Registro de entradas e saídas de estoque, com produto, quantidade, motivo e vínculos de origem/responsabilidade quando existentes.
+- Registro de venda quando o pedido é entregue.
+- Registro de notas demonstrativas vinculadas às vendas e de seus itens.
+- Consulta do histórico necessário à operação administrativa.
+
+### 2.2 Fora do escopo nesta versão
+
+- Cadastro de telefones e endereços: as tabelas telefone e endereco aparecem apenas como planejamento comentado no schema.sql e não fazem parte do banco físico atual.
+- Frete, transportadoras e entrega ao endereço do cliente: o fluxo atual considera retirada na empresa.
+- Compras de fornecedores e contas a pagar.
+- Integração financeira ou processamento de pagamentos.
+- Emissão fiscal oficial e integração direta com o Emitte.
+- Cotação de produtos: o módulo foi removido da versão atual do PI-2.
+
+### 2.3 Limites do escopo
+
+A aplicação registra venda e nota demonstrativa após a entrega do pedido. Isso não significa que o banco emita uma nota fiscal oficial. Os números NF-DEMO e o PDF local são exclusivamente demonstrativos.
+
+## 3. Artefatos e fontes consultadas
+
+| Artefato | Finalidade | Situação |
+|---|---|---|
+| backend/src/database/schema.sql | DDL do banco físico atual | Presente no repositório |
+| backend/src/database/seed.sql | Dados de demonstração | Presente no repositório |
+| docs/diagramas.md | Diagramas Mermaid e descrição do modelo atual | Presente no repositório |
+| palletC_FINAL.brM3 | Modelo conceitual editável do grupo | Recebido para análise; ainda não versionado neste repositório |
+| palletL_FINAL.brM3 | Modelo lógico-relacional editável do grupo | Recebido para análise; ainda não versionado neste repositório |
+
+Os arquivos .brM3 são os artefatos editáveis do brModelo 3 fornecidos pelo grupo. Para a entrega acadêmica, também devem ser exportados os PDFs diretamente pelo brModelo 3. Capturas de tela dos diagramas ajudam na revisão, mas não substituem os arquivos editáveis nem o PDF exportado pelo programa.
+
+## 4. Modelo relacional implementado
+
+O banco PI2 utiliza oito tabelas. As chaves primárias identificam cada registro; as chaves estrangeiras mantêm os vínculos entre as entidades.
+
+| Tabela | Finalidade |
+|---|---|
+| usuario | Clientes e administradores do sistema |
+| produto | Produtos do catálogo e dados operacionais |
+| pedido | Pedido realizado por um cliente |
+| pedido_item | Produtos e quantidades que compõem um pedido |
+| venda | Venda originada de um pedido entregue |
+| nota | Histórico de notas demonstrativas vinculadas a uma venda |
+| nota_item | Produtos e quantidades que compõem uma nota demonstrativa |
+| movimentacao_estoque | Histórico de entradas e saídas de produtos |
+
+### 4.1 Relacionamentos
+
+| Relacionamento | Cardinalidade implementada | Implementação |
+|---|---|---|
+| Usuario — Pedido | Um usuário pode fazer vários pedidos; cada pedido referencia um usuário | pedido.cliente_id |
+| Pedido — Pedido_Item | Um pedido possui itens; cada item pertence a um pedido | pedido_item.pedido_id |
+| Produto — Pedido_Item | Um produto pode aparecer em vários itens de pedido | pedido_item.produto_id |
+| Pedido — Venda | Um pedido pode gerar no máximo uma venda; a venda pertence a um pedido | venda.pedido_id é UNIQUE |
+| Venda — Nota | Uma venda pode ter registros de nota no histórico | nota.venda_id |
+| Nota — Nota_Item | Uma nota possui itens; cada item pertence a uma nota | nota_item.nota_id |
+| Produto — Nota_Item | Um produto pode aparecer em vários itens de nota | nota_item.produto_id |
+| Produto — Movimentacao_Estoque | Um produto pode ter várias movimentações | movimentacao_estoque.produto_id |
+| Pedido — Movimentacao_Estoque | Uma movimentação pode ter um pedido de origem ou ser manual | movimentacao_estoque.pedido_id, opcional |
+| Usuario — Movimentacao_Estoque | Uma movimentação pode registrar o usuário responsável | movimentacao_estoque.usuario_id, opcional |
+
+As relações N:N entre Pedido e Produto e entre Nota e Produto são resolvidas, respectivamente, pelas tabelas associativas pedido_item e nota_item.
+
+### 4.2 Especialização de usuário
+
+No modelo conceitual fornecido pelo grupo, Usuario é especializado em Cliente e Administrador. No modelo relacional e no banco físico atual, essa especialização é representada por uma única tabela usuario e pelo atributo perfil, que aceita os valores cliente e administrador.
+
+Essa decisão evita duplicar os atributos comuns aos dois perfis. A regra de que cada usuário possui exatamente um dos perfis permitidos é representada pelo ENUM do banco. A correspondência entre a especialização conceitual e o atributo perfil deve permanecer explícita na documentação do modelo.
+
+## 5. Dicionário de dados
+
+Os tipos e restrições abaixo refletem o schema.sql consultado em 03/12/2026. “NULL permitido” significa que a coluna não possui uma declaração NOT NULL no DDL atual.
+
+### 5.1 Tabela usuario
+
+| Atributo | Tipo / restrição | Descrição e justificativa |
+|---|---|---|
+| id | INT, PK, AUTO_INCREMENT | Identificador numérico único do usuário. |
+| nome | VARCHAR(255), NOT NULL | Nome ou identificação da pessoa/empresa; texto de tamanho variável. |
+| email | VARCHAR(255), NOT NULL, UNIQUE | E-mail utilizado para identificação e acesso; UNIQUE impede duplicidade. |
+| senha | VARCHAR(255), NOT NULL | Armazena o hash da senha, não a senha em texto puro; tamanho permite armazenar o hash. |
+| perfil | ENUM('cliente','administrador'), NOT NULL | Restringe os perfis aceitos pelo sistema. |
+| criado_em | DATETIME, DEFAULT CURRENT_TIMESTAMP, NULL permitido | Data e hora de criação da conta. |
+
+### 5.2 Tabela produto
+
+| Atributo | Tipo / restrição | Descrição e justificativa |
+|---|---|---|
+| id | INT, PK, AUTO_INCREMENT | Identificador único do produto. |
+| nome | VARCHAR(255), NOT NULL | Nome comercial do produto. |
+| descricao | VARCHAR(255), NULL permitido | Descrição textual resumida do palete. |
+| preco_unitario | DECIMAL(10,2), NOT NULL | Preço com duas casas decimais, adequado a valores monetários. |
+| quantidade_estoque | INT, NOT NULL, DEFAULT 0 | Saldo operacional atualmente armazenado. É candidato a dado derivado, pois o histórico de movimentações também permite calcular o saldo. |
+| imagem | VARCHAR(255), NULL permitido | Nome/caminho do arquivo de imagem do produto. |
+| ativo | BOOLEAN, DEFAULT TRUE, NULL permitido | Indica se o produto está ativo no catálogo; desativar preserva o histórico. |
+
+### 5.3 Tabela pedido
+
+| Atributo | Tipo / restrição | Descrição e justificativa |
+|---|---|---|
+| id | INT, PK, AUTO_INCREMENT | Identificador único do pedido. |
+| cliente_id | INT, NOT NULL, FK para usuario.id | Identifica o usuário que realizou o pedido. |
+| status | ENUM('pendente','confirmado','pronto_retirada','entregue','cancelado'), NOT NULL, DEFAULT 'pendente' | Restringe os estados válidos do ciclo do pedido. |
+| previsao_busca | DATETIME, NULL permitido | Data e hora pretendidas para retirada. |
+| observacao | VARCHAR(500), NULL permitido | Recado opcional do cliente para a loja. |
+| criado_em | DATETIME, DEFAULT CURRENT_TIMESTAMP, NULL permitido | Data e hora de criação do pedido. |
+
+### 5.4 Tabela pedido_item
+
+| Atributo | Tipo / restrição | Descrição e justificativa |
+|---|---|---|
+| id | INT, PK, AUTO_INCREMENT | Identificador único da linha do pedido. |
+| pedido_id | INT, NOT NULL, FK para pedido.id | Identifica o pedido ao qual o item pertence; exclusão do pedido propaga para seus itens. |
+| produto_id | INT, NOT NULL, FK para produto.id | Identifica o produto solicitado. |
+| quantidade | INT, NOT NULL | Quantidade solicitada do produto. |
+| preco_unitario | DECIMAL(10,2), NOT NULL | Preço praticado no momento do pedido, preservando o histórico mesmo que o preço atual mude. |
+| subtotal | DECIMAL(10,2), NOT NULL | Valor armazenado atualmente; é calculável por quantidade × preço_unitario e precisa ser tratado na revisão de normalização. |
+
+### 5.5 Tabela venda
+
+| Atributo | Tipo / restrição | Descrição e justificativa |
+|---|---|---|
+| id | INT, PK, AUTO_INCREMENT | Identificador único da venda. |
+| pedido_id | INT, NOT NULL, UNIQUE, FK para pedido.id | Pedido que originou a venda. UNIQUE impede mais de uma venda para o mesmo pedido. |
+| valor_total | DECIMAL(10,2), NOT NULL | Total armazenado atualmente; pode ser obtido pela soma dos itens do pedido e precisa ser tratado na revisão de normalização. |
+| data_venda | DATETIME, DEFAULT CURRENT_TIMESTAMP, NULL permitido | Data e hora do registro da venda. |
+
+### 5.6 Tabela nota
+
+| Atributo | Tipo / restrição | Descrição e justificativa |
+|---|---|---|
+| id | INT, PK, AUTO_INCREMENT | Identificador único do registro de nota. |
+| venda_id | INT, NOT NULL, FK para venda.id | Identifica a venda relacionada. |
+| numero | VARCHAR(30), NOT NULL, UNIQUE | Número identificador único; no projeto, utiliza o padrão demonstrativo NF-DEMO. |
+| natureza_operacao | VARCHAR(100), DEFAULT 'Venda de mercadoria', NULL permitido | Descrição da natureza da operação. |
+| valor_total | DECIMAL(10,2), NOT NULL | Total armazenado atualmente; pode ser obtido pela soma dos itens da nota e precisa ser tratado na revisão de normalização. |
+| status | ENUM('emitida','cancelada'), NOT NULL, DEFAULT 'emitida' | Restringe os estados do registro demonstrativo. |
+| link_pdf | VARCHAR(500), DEFAULT NULL | Caminho local ou endereço permitido para o PDF demonstrativo. |
+| data_emissao | DATETIME, DEFAULT CURRENT_TIMESTAMP, NULL permitido | Data e hora de criação do registro. |
+
+A tabela possui o índice idx_nota_venda sobre venda_id. A coluna venda_id não é UNIQUE, pois o histórico pode conter mais de um registro de nota para uma venda.
+
+### 5.7 Tabela nota_item
+
+| Atributo | Tipo / restrição | Descrição e justificativa |
+|---|---|---|
+| id | INT, PK, AUTO_INCREMENT | Identificador único da linha da nota. |
+| nota_id | INT, NOT NULL, FK para nota.id | Identifica a nota à qual o item pertence; exclusão da nota propaga para seus itens. |
+| produto_id | INT, NOT NULL, FK para produto.id | Identifica o produto descrito no item. |
+| quantidade | INT, NOT NULL | Quantidade do produto na nota demonstrativa. |
+| preco_unitario | DECIMAL(10,2), NOT NULL | Preço histórico aplicado ao item. |
+| subtotal | DECIMAL(10,2), NOT NULL | Valor armazenado atualmente; é calculável por quantidade × preço_unitario e precisa ser tratado na revisão de normalização. |
+
+### 5.8 Tabela movimentacao_estoque
+
+| Atributo | Tipo / restrição | Descrição e justificativa |
+|---|---|---|
+| id | INT, PK, AUTO_INCREMENT | Identificador único da movimentação. |
+| produto_id | INT, NOT NULL, FK para produto.id | Produto afetado pela movimentação. |
+| pedido_id | INT, NULL permitido, FK para pedido.id | Pedido que originou a movimentação; NULL identifica movimentação sem pedido associado. |
+| usuario_id | INT, NULL permitido, FK para usuario.id | Usuário responsável, quando informado. |
+| tipo | ENUM('entrada','saida'), NOT NULL | Restringe o tipo de movimentação. |
+| quantidade | INT, NOT NULL | Quantidade movimentada. |
+| motivo | VARCHAR(255), NULL permitido | Motivo ou justificativa da movimentação. |
+| data_mov | DATETIME, DEFAULT CURRENT_TIMESTAMP, NULL permitido | Data e hora do registro da movimentação. |
+
+### 5.9 Justificativas gerais de tipos
+
+- INT é utilizado para identificadores numéricos e quantidades inteiras.
+- VARCHAR é utilizado para textos de tamanho variável, como nomes, e-mails, descrições e observações.
+- DECIMAL(10,2) é utilizado para valores monetários, evitando a aproximação inerente a tipos de ponto flutuante.
+- DATETIME registra data e hora de eventos do sistema.
+- ENUM restringe campos a um conjunto conhecido de estados ou categorias.
+- BOOLEAN representa o indicador de ativação do produto.
+- Chaves estrangeiras utilizam INT para manter compatibilidade com os identificadores referenciados.
+
+## 6. Análise preliminar de normalização
+
+> **Atenção: esta seção ainda requer validação do grupo e alinhamento com o professor.** O guia da disciplina determina que atributos derivados sejam retirados do modelo lógico. O banco físico atual mantém alguns valores calculáveis por razões operacionais. Portanto, não se deve declarar que o modelo físico atual está integralmente em 3FN antes de resolver os pontos descritos abaixo.
+
+### 6.1 Primeira forma normal (1FN)
+
+Uma relação está na 1FN quando cada atributo guarda um valor atômico e não há grupos repetitivos ou listas dentro de uma única coluna.
+
+Na estrutura atual, cada tabela possui colunas individuais. Os itens de pedidos e notas são registrados em tabelas próprias, em vez de serem armazenados como listas dentro de pedido ou nota. Os campos ENUM armazenam um único valor permitido por registro.
+
+**Avaliação preliminar:** as oito tabelas atendem à organização esperada para 1FN, considerando a estrutura declarada no DDL.
+
+### 6.2 Segunda forma normal (2FN)
+
+A 2FN exige que cada atributo não-chave dependa da chave candidata inteira, sem dependência parcial de parte de uma chave composta.
+
+As oito tabelas utilizam uma chave primária simples, formada por uma coluna id. Por isso, não há dependência parcial em relação a uma chave primária composta declarada.
+
+Nas tabelas associativas pedido_item e nota_item, os identificadores substitutos simplificam a identificação de cada linha. Os vínculos com as entidades de origem permanecem registrados por chaves estrangeiras.
+
+**Avaliação preliminar:** as tabelas atendem à condição estrutural de 2FN em relação às chaves primárias simples declaradas. A equipe ainda deve conferir se há chaves candidatas compostas ou regras de unicidade de negócio que devam ser declaradas no modelo.
+
+### 6.3 Terceira forma normal (3FN)
+
+A 3FN requer que os atributos não-chave dependam da chave, da chave inteira e de nada além da chave. O guia da disciplina também destaca que atributos derivados, como total de pedido, não devem ser armazenados como colunas do modelo lógico.
+
+| Tabela | Atributo a revisar | Motivo | Tratamento proposto para o modelo lógico |
+|---|---|---|---|
+| usuario | — | Não foi identificado atributo calculado na estrutura atual. | Manter os atributos atuais, sujeitos à revisão das dependências. |
+| produto | quantidade_estoque | O saldo pode ser calculado pelas entradas e saídas de movimentacao_estoque. | Não representar o saldo como atributo derivado no modelo lógico; calcular a partir das movimentações. |
+| pedido | — | Os atributos representam dados próprios do pedido. | Manter, sujeito à revisão das dependências. |
+| pedido_item | subtotal | É calculável por quantidade × preco_unitario. | Retirar do modelo lógico normalizado. |
+| venda | valor_total | É calculável pela soma dos itens do pedido que originou a venda. | Retirar do modelo lógico normalizado. |
+| nota | valor_total | É calculável pela soma dos itens da nota. | Retirar do modelo lógico normalizado. |
+| nota_item | subtotal | É calculável por quantidade × preco_unitario. | Retirar do modelo lógico normalizado. |
+| movimentacao_estoque | — | Os atributos descrevem o evento de movimentação. | Manter, sujeito à revisão das dependências. |
+
+Os atributos preco_unitario em pedido_item e nota_item não devem ser confundidos com subtotal. Eles preservam o preço histórico aplicado naquele pedido ou documento; não são simplesmente uma cópia do preço atual do produto.
+
+### 6.4 Impacto no banco físico e no sistema
+
+A análise acima identifica o que deve ser avaliado no modelo lógico, mas não autoriza remover colunas do banco físico sem adaptação da aplicação.
+
+Atualmente:
+- O back-end calcula e grava o subtotal dos itens.
+- O registro de venda armazena valor_total.
+- A nota demonstrativa armazena valor_total.
+- O produto mantém quantidade_estoque, que é atualizada nas transações de estoque.
+- Consultas e telas utilizam esses valores armazenados.
+
+Uma normalização física estrita exigiria adaptar os serviços e repositórios para calcular esses valores a partir dos dados de origem, bem como revisar as transações de estoque. Outra possibilidade técnica é manter saldos ou totais como redundância controlada/cache no modelo físico, mas essa exceção precisa ser discutida com o professor e documentada; não deve ser apresentada como se o atributo deixasse de ser derivado.
+
+**Nenhuma coluna foi removida nesta versão de trabalho.** O schema.sql permanece como referência do banco em funcionamento até a decisão final sobre a normalização.
+
+### 6.5 Conclusão preliminar
+
+A estrutura apresenta separação adequada de entidades e utiliza tabelas associativas para os relacionamentos N:N. As tabelas também possuem identificadores simples e relações explícitas por chaves estrangeiras.
+
+Os principais pontos pendentes para concluir a análise de 3FN são os campos subtotal, valor_total e quantidade_estoque. A documentação final deve indicar com clareza quais atributos ficam no modelo lógico normalizado e como a implementação física tratará os valores operacionais sem quebrar as regras de negócio.
+
+## 7. Dados de teste existentes
+
+Contagem dos comandos INSERT do seed.sql consultado em 03/12/2026:
+
+| Tabela | Registros no seed |
+|---|---:|
+| usuario | 8 |
+| produto | 4 |
+| pedido | 15 |
+| pedido_item | 19 |
+| venda | 6 |
+| nota | 7 |
+| nota_item | 10 |
+| movimentacao_estoque | 24 |
+
+O guia solicita no mínimo cinco registros por tabela principal. A tabela produto possui quatro registros no seed atual (três ativos e um inativo), portanto precisa de avaliação. Não se deve inventar um produto comercial para completar a quantidade: a equipe deve confirmar com a empresa se há outro produto real que possa ser utilizado nos dados de demonstração ou perguntar ao professor como tratar a exceção.
+
+Os usuários e empresas cadastrados no seed são fictícios e destinados exclusivamente a testes. Os produtos ativos e os preços de demonstração devem ser conferidos com os dados comerciais vigentes antes da entrega.
+
+## 8. Pendências para concluir a entrega
+
+- Revisar os dois modelos .brM3 e exportar os PDFs diretamente pelo brModelo 3.
+- Revisar os modelos conceitual e lógico em relação à especialização Usuario/Cliente/Administrador e aos atributos derivados.
+- Confirmar com o professor o tratamento físico dos valores derivados que o sistema utiliza.
+- Concluir a normalização de cada uma das oito tabelas, com justificativas finais de 1FN, 2FN e 3FN.
+- Confirmar se há um quinto produto real para os dados de teste ou obter orientação do professor.
+- Executar schema.sql e seed.sql em uma instalação limpa do MySQL.
+- Executar e registrar as consultas do arquivo consultas.sql.
+- Exportar o dump completo pelo MySQL Workbench.
+- Consolidar este documento e as evidências no PDF final da disciplina.
+
+## 9. Referências internas do projeto
+
+- backend/src/database/schema.sql — definição do banco físico.
+- backend/src/database/seed.sql — dados de demonstração.
+- backend/src/database/consultas.sql — consultas DQL preparadas para a atividade.
+- docs/diagramas.md — diagramas e relações descritas no repositório.
+- README.md — contexto do projeto, funcionalidades, tecnologias e instruções para execução.
+
+---
+**Documento de trabalho acadêmico — Banco de Dados I — PI-2 — FATEC Indaiatuba.**
