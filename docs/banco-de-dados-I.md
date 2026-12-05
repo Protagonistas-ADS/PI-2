@@ -11,7 +11,7 @@
 | Disciplina | Banco de Dados I |
 | Professor | Marlon Palata Fanger Rodrigues |
 | Projeto | Projeto Integrador II (PI-2) |
-| Grupo | Protagonistas ADS |
+| Grupo | Grupo 6 |
 | Empresa atendida | S Ferraretto |
 | Razão social | Ferraretto Comércio e Consultoria Empresarial LTDA |
 | Localização | Salto — SP |
@@ -58,7 +58,7 @@ A aplicação registra venda e nota demonstrativa após a entrega do pedido. Iss
 | backend/src/database/schema.sql | DDL do banco físico atual | Presente no repositório |
 | backend/src/database/seed.sql | Dados de demonstração | Presente no repositório |
 | backend/src/database/consultas.sql | Consultas DQL individuais | Presente no repositório |
-| docs/entrega-bd/E2_ProtagonistasADS_BD.sql | Arquivo consolidado com DDL + DML + DQL | Presente no repositório; executado como parte da validação do banco de teste |
+| docs/entrega-bd/E2_Grupo6_BD.sql | Arquivo consolidado com DDL + DML + DQL | Presente no repositório; executado como parte da validação do banco de teste |
 | docs/guia-exportacao-dump-dbeaver.md | Passos para gerar o dump nativo | Presente no repositório |
 | docs/diagramas.md | Diagramas Mermaid e descrição do modelo atual | Presente no repositório |
 | docs/referencias/modelos-brmodelo/palletC_FINAL.brM3 | Modelo conceitual editável do grupo | Versionado na main pelo PR #59 |
@@ -66,9 +66,9 @@ A aplicação registra venda e nota demonstrativa após a entrega do pedido. Iss
 | docs/referencias/modelos-brmodelo/MER-Conceitual.pdf | Exportação do modelo conceitual pelo brModelo 3 | Versionado e conferido visualmente |
 | docs/referencias/modelos-brmodelo/Modelo-Logico.pdf | Exportação do modelo lógico pelo brModelo 3 | Versionado e conferido visualmente |
 | docs/prints/banco-de-dados/ | Evidências dos sete SELECTs executados no DBeaver | Sete capturas versionadas na main pelo PR #59 |
-| E2_ProtagonistasADS_Dump.sql | Dump nativo com estrutura e dados | Gerado pelo cliente MariaDB no Fedora; cópia original preservada |
-| E2_ProtagonistasADS_Dump_Compat_MySQL.sql | Cópia adaptada do dump | Collation e diretivas específicas do MariaDB ajustadas; restauração MySQL ainda não testada |
-| E2_ProtagonistasADS_Final.pdf | Relatório final da E2 | Documento consolidado preparado para entrega |
+| E2_Grupo6_Dump_MariaDB.sql | Dump nativo com estrutura e dados | Gerado pelo cliente MariaDB no Fedora; cópia original preservada |
+| E2_Grupo6_Dump_Compat_MySQL.sql | Cópia adaptada do dump | Collation e diretivas específicas do MariaDB ajustadas; restauração MySQL ainda não testada |
+| E2_Grupo6_Final.pdf | Relatório final da E2 | Documento consolidado preparado para entrega |
 
 Os dois arquivos .brM3, seus PDFs e os PNGs correspondentes foram incorporados à branch principal pelo Pull Request #59, assim como as sete capturas das consultas. O MER conceitual foi preservado conforme a decisão comunicada pelo grupo; o modelo lógico foi revisado para retirar os campos calculáveis. As evidências DQL estão em `docs/prints/banco-de-dados/`.
 
@@ -323,7 +323,7 @@ Os usuários e empresas cadastrados no seed são fictícios e destinados exclusi
 
 ### 7.1 Dump gerado e inspeção
 
-Em 05/12/2026, a equipe recriou o banco de teste executando `schema.sql` e `seed.sql` no Fedora com MariaDB e gerou `E2_ProtagonistasADS_Dump.sql` pelo cliente nativo MariaDB.
+Em 05/12/2026, a equipe recriou o banco de teste executando `schema.sql` e `seed.sql` no Fedora com MariaDB e gerou `E2_Grupo6_Dump_MariaDB.sql` pelo cliente nativo MariaDB.
 
 O arquivo enviado para revisão foi inspecionado estaticamente e contém:
 - Criação do banco `PI2`.
@@ -332,7 +332,7 @@ O arquivo enviado para revisão foi inspecionado estaticamente e contém:
 - As mesmas quantidades de registros listadas na tabela da seção 7.
 - Tabelas InnoDB e chaves estrangeiras.
 
-**Compatibilidade:** o dump original identifica MariaDB 12.3.4 e utiliza a collation `utf8mb4_uca1400_ai_ci`, específica da família MariaDB. Foi gerada uma cópia adaptada chamada `E2_ProtagonistasADS_Dump_Compat_MySQL.sql`: as nove ocorrências da collation foram substituídas por `utf8mb4_unicode_ci`, suportada pelo MySQL 8 e pelo MariaDB, e as diretivas especiais exclusivas do MariaDB foram removidas. Os dados e as oito definições de tabela foram preservados. A collation substituta utiliza regras de comparação/ordenação diferentes das regras UCA 14 do dump original, mas não altera o texto armazenado.
+**Compatibilidade:** o dump original identifica MariaDB 12.3.4 e utiliza a collation `utf8mb4_uca1400_ai_ci`, específica da família MariaDB. Foi gerada uma cópia adaptada chamada `E2_Grupo6_Dump_Compat_MySQL.sql`: as nove ocorrências da collation foram substituídas por `utf8mb4_unicode_ci`, suportada pelo MySQL 8 e pelo MariaDB, e as diretivas especiais exclusivas do MariaDB foram removidas. Os dados e as oito definições de tabela foram preservados. A collation substituta utiliza regras de comparação/ordenação diferentes das regras UCA 14 do dump original, mas não altera o texto armazenado.
 
 A cópia adaptada foi validada estaticamente: contém oito CREATE TABLE, oito blocos INSERT e as mesmas quantidades de registros do seed. **Ainda não foi restaurada em uma instância MySQL**, portanto é uma cópia preparada para ampliar a compatibilidade, não uma restauração MySQL certificada. A equipe pode continuar utilizando Fedora e MariaDB; não é necessário instalar MySQL para gerar ou guardar essa cópia.
 
@@ -344,7 +344,7 @@ A cópia adaptada foi validada estaticamente: contém oito CREATE TABLE, oito bl
 - Sete capturas das consultas DQL incorporadas à `main` pelo PR #59.
 - Banco de teste recriado com `schema.sql` e `seed.sql`; o seed contém cinco registros na tabela produto, sendo três ativos e dois inativos.
 - Sete consultas DQL executadas no DBeaver. A consulta 7 foi reexecutada com cinco produtos e apresentou diferença zero entre o saldo armazenado e o saldo calculado para todos os produtos.
-- Script consolidado DDL + DML + DQL disponível em `docs/entrega-bd/E2_ProtagonistasADS_BD.sql`.
+- Script consolidado DDL + DML + DQL disponível em `docs/entrega-bd/E2_Grupo6_BD.sql`.
 - Builds do back-end (`npm run build`) e do front-end (`npm run build`) executados em 05/12/2026 sem erros reportados.
 - A equipe informou que os fluxos principais de catálogo, movimentação de estoque, pedidos, vendas e notas demonstrativas foram executados manualmente sem falhas identificadas.
 
@@ -352,7 +352,7 @@ A cópia adaptada foi validada estaticamente: contém oito CREATE TABLE, oito bl
 
 - O DDL físico mantém os campos `subtotal`, `valor_total` e `quantidade_estoque` utilizados pela aplicação. Eles foram retirados do modelo lógico, mas não do banco físico. Portanto, a implementação física atual não é descrita como estritamente normalizada em 3FN.
 - O modelo lógico exportado apresenta campos de data/hora como TIMESTAMP, enquanto o `schema.sql` define DATETIME. O dicionário deste documento segue os tipos físicos do DDL; recomenda-se harmonizar a representação em uma revisão posterior.
-- O dump original foi gerado com MariaDB 12.3.4 no Fedora. A cópia `E2_ProtagonistasADS_Dump_Compat_MySQL.sql` recebeu a substituição da collation específica do MariaDB por `utf8mb4_unicode_ci` e a remoção de diretivas exclusivas. A cópia foi inspecionada estaticamente, mas não restaurada em uma instância MySQL; sua compatibilidade não está certificada por importação.
+- O dump original foi gerado com MariaDB 12.3.4 no Fedora. A cópia `E2_Grupo6_Dump_Compat_MySQL.sql` recebeu a substituição da collation específica do MariaDB por `utf8mb4_unicode_ci` e a remoção de diretivas exclusivas. A cópia foi inspecionada estaticamente, mas não restaurada em uma instância MySQL; sua compatibilidade não está certificada por importação.
 - A equipe reportou os testes manuais dos fluxos principais, mas não concluiu integralmente todos os casos do roteiro de regressão.
 - O registro “Palete de Plástico (inativo — teste)” é fictício, sem estoque e sem preço, incluído somente para completar a massa acadêmica. A S Ferraretto comercializa apenas os três paletes de madeira ativos.
 - A entrega foi documentada e os artefatos de modelagem/evidência foram integrados. O relatório final em PDF deve ser enviado no Teams junto do script SQL completo e do dump, conforme o guia do professor.
@@ -362,7 +362,7 @@ A cópia adaptada foi validada estaticamente: contém oito CREATE TABLE, oito bl
 - backend/src/database/schema.sql — definição do banco físico.
 - backend/src/database/seed.sql — dados de demonstração.
 - backend/src/database/consultas.sql — consultas DQL preparadas para a atividade.
-- docs/entrega-bd/E2_ProtagonistasADS_BD.sql — arquivo consolidado DDL + DML + DQL exigido para a E2.
+- docs/entrega-bd/E2_Grupo6_BD.sql — arquivo consolidado DDL + DML + DQL exigido para a E2.
 - docs/guia-exportacao-dump-dbeaver.md — procedimento de exportação do dump pelo DBeaver.
 - docs/diagramas.md — diagramas e relações descritas no repositório.
 - README.md — contexto do projeto, funcionalidades, tecnologias e instruções para execução.
