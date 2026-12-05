@@ -58,8 +58,12 @@ A aplicação registra venda e nota demonstrativa após a entrega do pedido. Iss
 | backend/src/database/schema.sql | DDL do banco físico atual | Presente no repositório |
 | backend/src/database/seed.sql | Dados de demonstração | Presente no repositório |
 | docs/diagramas.md | Diagramas Mermaid e descrição do modelo atual | Presente no repositório |
-| palletC_FINAL.brM3 | Modelo conceitual editável do grupo | Recebido para análise; ainda não versionado neste repositório |
-| palletL_FINAL.brM3 | Modelo lógico-relacional editável do grupo | Recebido para análise; ainda não versionado neste repositório |
+| palletC_FINAL.brM3 | Modelo conceitual editável do grupo | Recebido; deve ser versionado em docs/referencias/modelos-brmodelo/ |
+| palletL_FINAL.brM3 | Modelo lógico-relacional editável do grupo | Recebido; deve ser versionado em docs/referencias/modelos-brmodelo/ |
+| MER-Conceitual.pdf | Exportação do modelo conceitual pelo brModelo 3 | Exportar e salvar junto do arquivo .brM3 |
+| Modelo-Logico.pdf | Exportação do modelo lógico pelo brModelo 3 | Exportar e salvar junto do arquivo .brM3 |
+| Capturas das consultas | Evidências dos sete SELECTs executados no DBeaver | Recebidas; organizar em docs/prints/banco-de-dados/ |
+| E2_GrupoX_BD_Dump.sql | Dump nativo com estrutura e dados | Gerar pelo DBeaver; enviar no Teams e guardar uma cópia da entrega |
 
 Os arquivos .brM3 são os artefatos editáveis do brModelo 3 fornecidos pelo grupo. Para a entrega acadêmica, também devem ser exportados os PDFs diretamente pelo brModelo 3. Capturas de tela dos diagramas ajudam na revisão, mas não substituem os arquivos editáveis nem o PDF exportado pelo programa.
 
@@ -260,19 +264,21 @@ Atualmente:
 - O produto mantém quantidade_estoque, que é atualizada nas transações de estoque.
 - Consultas e telas utilizam esses valores armazenados.
 
-Uma normalização física estrita exigiria adaptar os serviços e repositórios para calcular esses valores a partir dos dados de origem, bem como revisar as transações de estoque. Outra possibilidade técnica é manter saldos ou totais como redundância controlada/cache no modelo físico, mas essa exceção precisa ser discutida com o professor e documentada; não deve ser apresentada como se o atributo deixasse de ser derivado.
+**Decisão adotada para preservar o sistema nesta etapa:** o modelo lógico acadêmico deverá excluir os atributos derivados listados na seção 6.3; no MER conceitual, eles devem ser identificados com a notação de atributo derivado. O banco físico atual, porém, mantém esses campos como valores operacionais redundantes, atualizados pelo back-end durante as operações.
 
-**Nenhuma coluna foi removida nesta versão de trabalho.** O schema.sql permanece como referência do banco em funcionamento até a decisão final sobre a normalização.
+Essa separação precisa ser apresentada com transparência: a avaliação de 3FN do modelo lógico não significa que o DDL físico atual seja uma implementação estritamente normalizada. O DDL atual contém uma desnormalização controlada para preservar os fluxos e as consultas já implementados. Remover as colunas fisicamente exigiria adaptar services, repositories, tipos e telas, além de executar os testes de regressão de pedidos, estoque, vendas e notas.
+
+**Nenhuma coluna foi removida do schema.sql nesta etapa.** Como os testes de regressão ainda não foram executados, preservar o banco físico é a opção de menor risco para a entrega atual. Se o professor exigir que o DDL físico também não armazene nenhum valor derivado, essa refatoração deverá ser uma etapa separada, com testes completos antes da entrega.
 
 ### 6.5 Conclusão preliminar
 
 A estrutura apresenta separação adequada de entidades e utiliza tabelas associativas para os relacionamentos N:N. As tabelas também possuem identificadores simples e relações explícitas por chaves estrangeiras.
 
-Os principais pontos pendentes para concluir a análise de 3FN são os campos subtotal, valor_total e quantidade_estoque. A documentação final deve indicar com clareza quais atributos ficam no modelo lógico normalizado e como a implementação física tratará os valores operacionais sem quebrar as regras de negócio.
+Os campos subtotal, valor_total e quantidade_estoque serão tratados como derivados no MER e removidos do modelo lógico-relacional acadêmico. No banco físico atual, permanecem como redundância operacional documentada. Portanto, o modelo lógico pode ser apresentado como normalizado após a revisão dos arquivos do brModelo, mas não devemos afirmar que o DDL físico atual está estritamente em 3FN.
 
 ## 7. Dados de teste existentes
 
-Contagem dos comandos INSERT do seed.sql consultado em 03/12/2026:
+Contagem dos comandos INSERT do seed.sql consultado em 05/12/2026:
 
 | Tabela | Registros no seed |
 |---|---:|
@@ -291,21 +297,22 @@ Os usuários e empresas cadastrados no seed são fictícios e destinados exclusi
 
 ## 8. Pendências para concluir a entrega
 
-- Revisar os dois modelos .brM3 e exportar os PDFs diretamente pelo brModelo 3.
-- Revisar os modelos conceitual e lógico em relação à especialização Usuario/Cliente/Administrador e aos atributos derivados.
-- Confirmar com o professor o tratamento físico dos valores derivados que o sistema utiliza.
-- Concluir a normalização de cada uma das oito tabelas, com justificativas finais de 1FN, 2FN e 3FN.
-- Confirmar se há um quinto produto real para os dados de teste ou obter orientação do professor.
-- Executar schema.sql e seed.sql em uma instalação limpa do MySQL.
-- Executar e registrar as consultas do arquivo consultas.sql.
-- Exportar o dump completo pelo MySQL Workbench.
-- Consolidar este documento e as evidências no PDF final da disciplina.
+- Ajustar o arquivo palletC_FINAL.brM3: identificar os atributos derivados com a notação própria do MER conceitual.
+- Ajustar o arquivo palletL_FINAL.brM3: retirar subtotal, valor_total e quantidade_estoque do modelo lógico-relacional acadêmico.
+- Exportar os dois PDFs diretamente pelo brModelo 3 e salvar os PDFs e os arquivos .brM3 em docs/referencias/modelos-brmodelo/.
+- Completar a justificativa de 1FN, 2FN e 3FN de cada uma das oito tabelas com base no modelo lógico revisado.
+- Recriar o banco de teste com o seed atualizado (agora são cinco registros em produto) e reexecutar pelo menos a consulta 7, que deve exibir também o novo produto com saldo zero e diferença zero.
+- Organizar as sete capturas já feitas em docs/prints/banco-de-dados/; substituir a captura 7 após reexecutar a conciliação do estoque.
+- Exportar o dump completo usando o guia docs/guia-exportacao-dump-dbeaver.md; o guia do professor cita especificamente o MySQL Workbench, então confirmar se o DBeaver é aceito como alternativa.
+- Executar os testes de regressão do roteiro de teste e os builds do back-end e do front-end.
+- Consolidar este documento, os diagramas, o dicionário, a normalização e as evidências no PDF final da disciplina.
 
 ## 9. Referências internas do projeto
 
 - backend/src/database/schema.sql — definição do banco físico.
 - backend/src/database/seed.sql — dados de demonstração.
 - backend/src/database/consultas.sql — consultas DQL preparadas para a atividade.
+- docs/guia-exportacao-dump-dbeaver.md — procedimento de exportação do dump pelo DBeaver.
 - docs/diagramas.md — diagramas e relações descritas no repositório.
 - README.md — contexto do projeto, funcionalidades, tecnologias e instruções para execução.
 
