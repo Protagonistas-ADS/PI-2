@@ -37,6 +37,8 @@ INSERT INTO usuario (id, nome, email, senha, perfil, criado_em) VALUES
 -- Os IDs 1, 2 e 3 são mantidos para preservar os relacionamentos
 -- com pedidos, notas fiscais e movimentações de demonstração.
 -- O ID 4 permanece inativo para preservar o histórico.
+-- O ID 5 é um registro fictício inativo, usado apenas como dado de teste acadêmico.
+-- A S Ferraretto comercializa somente os três paletes de madeira ativos.
 
 INSERT INTO produto
     (id, nome, descricao, preco_unitario, quantidade_estoque, ativo, imagem)
@@ -83,6 +85,15 @@ Palete padronizado e reforçado para armazenagem e transporte de mercadorias.',
     'Registro inativo mantido para preservar dados históricos de teste.',
     120.00,
     9,
+    FALSE,
+    NULL
+),
+(
+    5,
+    'Palete de Plástico (inativo — teste)',
+    'Registro fictício mantido exclusivamente para demonstração acadêmica de produto inativo. Não é comercializado pela S Ferraretto, que vende apenas paletes de madeira.',
+    0.00,
+    0,
     FALSE,
     NULL
 );
