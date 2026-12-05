@@ -11,7 +11,7 @@
 | Disciplina | Banco de Dados I |
 | Professor | Marlon Palata Fanger Rodrigues |
 | Projeto | Projeto Integrador II (PI-2) |
-| Grupo | Grupo 6 |
+| Grupo | Grupo 5 |
 | Empresa atendida | S Ferraretto |
 | Razão social | Ferraretto Comércio e Consultoria Empresarial LTDA |
 | Localização | Salto — SP |
