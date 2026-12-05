@@ -1,6 +1,6 @@
 # Banco de Dados I — Documentação do PI-2
 
-> **Versão de trabalho para revisão acadêmica — 05/12/2026.** Este documento organiza a documentação do banco da S Ferraretto para a disciplina Banco de Dados I. A análise de normalização é preliminar e sinaliza decisões que precisam ser validadas antes de alterar o banco físico.
+> **Versão consolidada para a E2 — 05/12/2026.** Este documento registra a modelagem, o dicionário, a análise de normalização, a implementação, as evidências e as limitações conhecidas da entrega de Banco de Dados I. A normalização em 3FN é avaliada para o modelo lógico revisado; a implementação física mantém alguns valores calculáveis por compatibilidade com a aplicação.
 
 ## 1. Identificação do projeto
 
@@ -58,17 +58,19 @@ A aplicação registra venda e nota demonstrativa após a entrega do pedido. Iss
 | backend/src/database/schema.sql | DDL do banco físico atual | Presente no repositório |
 | backend/src/database/seed.sql | Dados de demonstração | Presente no repositório |
 | backend/src/database/consultas.sql | Consultas DQL individuais | Presente no repositório |
-| docs/entrega-bd/E2_ProtagonistasADS_BD.sql | Arquivo consolidado com DDL + DML + DQL | Presente no repositório; precisa de execução final no banco de teste |
+| docs/entrega-bd/E2_ProtagonistasADS_BD.sql | Arquivo consolidado com DDL + DML + DQL | Presente no repositório; executado como parte da validação do banco de teste |
 | docs/guia-exportacao-dump-dbeaver.md | Passos para gerar o dump nativo | Presente no repositório |
 | docs/diagramas.md | Diagramas Mermaid e descrição do modelo atual | Presente no repositório |
-| palletC_FINAL.brM3 | Modelo conceitual editável do grupo | Recebido; manter em docs/referencias/modelos-brmodelo/ |
-| palletL_FINAL.brM3 | Modelo lógico-relacional editável do grupo | Recebido com os atributos derivados removidos; manter em docs/referencias/modelos-brmodelo/ |
-| MER-Conceitual.pdf | Exportação do modelo conceitual pelo brModelo 3 | PDF recebido e conferido visualmente; manter junto do arquivo .brM3 |
-| Modelo-Logico.pdf | Exportação do modelo lógico pelo brModelo 3 | PDF recebido e conferido visualmente; manter junto do arquivo .brM3 |
-| Capturas das consultas | Evidências dos sete SELECTs executados no DBeaver | Recebidas; organizar em docs/prints/banco-de-dados/ |
-| E2_GrupoX_BD_Dump.sql | Dump nativo com estrutura e dados | Gerar pelo DBeaver; enviar no Teams e guardar uma cópia da entrega |
+| docs/referencias/modelos-brmodelo/palletC_FINAL.brM3 | Modelo conceitual editável do grupo | Versionado na main pelo PR #59 |
+| docs/referencias/modelos-brmodelo/palletL_FINAL.brM3 | Modelo lógico-relacional editável do grupo | Versionado na main pelo PR #59; atributos calculáveis removidos |
+| docs/referencias/modelos-brmodelo/MER-Conceitual.pdf | Exportação do modelo conceitual pelo brModelo 3 | Versionado e conferido visualmente |
+| docs/referencias/modelos-brmodelo/Modelo-Logico.pdf | Exportação do modelo lógico pelo brModelo 3 | Versionado e conferido visualmente |
+| docs/prints/banco-de-dados/ | Evidências dos sete SELECTs executados no DBeaver | Sete capturas versionadas na main pelo PR #59 |
+| E2_ProtagonistasADS_Dump.sql | Dump nativo com estrutura e dados | Gerado pelo cliente MariaDB no Fedora; cópia original preservada |
+| E2_ProtagonistasADS_Dump_Compat_MySQL.sql | Cópia adaptada do dump | Collation e diretivas específicas do MariaDB ajustadas; restauração MySQL ainda não testada |
+| E2_ProtagonistasADS_Final.pdf | Relatório final da E2 | Documento consolidado preparado para entrega |
 
-Os arquivos .brM3 são os artefatos editáveis do brModelo 3 fornecidos pelo grupo. Os dois PDFs foram exportados diretamente pelo programa e conferidos visualmente: cada um contém uma página, com o diagrama legível. Para versionamento, manter os dois arquivos editáveis e os PDFs na pasta `docs/referencias/modelos-brmodelo/`, com os nomes `MER-Conceitual.pdf` e `Modelo-Logico.pdf`. As capturas de resultados DQL recebidas devem ser organizadas em `docs/prints/banco-de-dados/`. A equipe decidiu não alterar o MER conceitual para marcar atributos derivados; o ajuste feito foi no modelo lógico, retirando os atributos que o guia manda excluir.
+Os dois arquivos .brM3, seus PDFs e os PNGs correspondentes foram incorporados à branch principal pelo Pull Request #59, assim como as sete capturas das consultas. O MER conceitual foi preservado conforme a decisão comunicada pelo grupo; o modelo lógico foi revisado para retirar os campos calculáveis. As evidências DQL estão em `docs/prints/banco-de-dados/`.
 
 ## 4. Modelo relacional implementado
 
@@ -110,7 +112,7 @@ Essa decisão evita duplicar os atributos comuns aos dois perfis. A regra de que
 
 ## 5. Dicionário de dados
 
-Os tipos e restrições abaixo refletem o schema.sql consultado em 03/12/2026. “NULL permitido” significa que a coluna não possui uma declaração NOT NULL no DDL atual.
+Os tipos e restrições abaixo refletem o schema.sql consultado em 05/12/2026. “NULL permitido” significa que a coluna não possui uma declaração NOT NULL no DDL atual.
 
 ### 5.1 Tabela usuario
 
@@ -334,18 +336,26 @@ O arquivo enviado para revisão foi inspecionado estaticamente e contém:
 
 A cópia adaptada foi validada estaticamente: contém oito CREATE TABLE, oito blocos INSERT e as mesmas quantidades de registros do seed. **Ainda não foi restaurada em uma instância MySQL**, portanto é uma cópia preparada para ampliar a compatibilidade, não uma restauração MySQL certificada. A equipe pode continuar utilizando Fedora e MariaDB; não é necessário instalar MySQL para gerar ou guardar essa cópia.
 
-## 8. Pendências para concluir a entrega
+## 8. Situação da entrega e limitações
 
-- Incluir os dois arquivos .brM3 e os dois PDFs recebidos na pasta docs/referencias/modelos-brmodelo/ do repositório.
-- Preservar o MER conceitual sem alterações, conforme decisão do grupo.
-- Preservar a versão revisada do modelo lógico, que já retira os campos calculáveis identificados na seção 6.3.
-- Revisar com o grupo o quadro de 1FN, 2FN e 3FN por tabela (seção 6.6), confirmando as dependências funcionais e as chaves candidatas descritas.
-- Banco de teste recriado com schema.sql e seed.sql atualizados; a consulta 7 foi reexecutada e mostra cinco registros de produto, inclusive o novo produto inativo com saldo zero e diferença zero.
-- As sete capturas das consultas foram recebidas e conferidas; a captura 7 já mostra os cinco produtos. Ainda falta adicionar os arquivos de evidência ao repositório.
-- Dump original MariaDB e cópia adaptada para MySQL preparados. Falta testar a restauração da cópia em MySQL apenas se esse teste for exigido pelo professor; a equipe não precisa instalar MySQL no Fedora para continuar o desenvolvimento.
-- Os builds do back-end (`npm run build`) e do front-end (`npm run build`) foram executados pela equipe em 05/12/2026, sem erros reportados.
-- A equipe informou que executou os fluxos principais do sistema (catálogo, movimentação/estoque, pedidos, vendas e notas) sem identificar falhas. Isso é uma validação manual dos fluxos informados, não substitui a execução integral de todos os casos do roteiro de regressão.
-- Consolidar este documento, os diagramas, o dicionário, a normalização e as evidências no PDF final da disciplina.
+### 8.1 Itens concluídos
+
+- Modelos editáveis .brM3, PDFs e PNGs incorporados à `main` pelo PR #59.
+- Sete capturas das consultas DQL incorporadas à `main` pelo PR #59.
+- Banco de teste recriado com `schema.sql` e `seed.sql`; o seed contém cinco registros na tabela produto, sendo três ativos e dois inativos.
+- Sete consultas DQL executadas no DBeaver. A consulta 7 foi reexecutada com cinco produtos e apresentou diferença zero entre o saldo armazenado e o saldo calculado para todos os produtos.
+- Script consolidado DDL + DML + DQL disponível em `docs/entrega-bd/E2_ProtagonistasADS_BD.sql`.
+- Builds do back-end (`npm run build`) e do front-end (`npm run build`) executados em 05/12/2026 sem erros reportados.
+- A equipe informou que os fluxos principais de catálogo, movimentação de estoque, pedidos, vendas e notas demonstrativas foram executados manualmente sem falhas identificadas.
+
+### 8.2 Limitações registradas
+
+- O DDL físico mantém os campos `subtotal`, `valor_total` e `quantidade_estoque` utilizados pela aplicação. Eles foram retirados do modelo lógico, mas não do banco físico. Portanto, a implementação física atual não é descrita como estritamente normalizada em 3FN.
+- O modelo lógico exportado apresenta campos de data/hora como TIMESTAMP, enquanto o `schema.sql` define DATETIME. O dicionário deste documento segue os tipos físicos do DDL; recomenda-se harmonizar a representação em uma revisão posterior.
+- O dump original foi gerado com MariaDB 12.3.4 no Fedora. A cópia `E2_ProtagonistasADS_Dump_Compat_MySQL.sql` recebeu a substituição da collation específica do MariaDB por `utf8mb4_unicode_ci` e a remoção de diretivas exclusivas. A cópia foi inspecionada estaticamente, mas não restaurada em uma instância MySQL; sua compatibilidade não está certificada por importação.
+- A equipe reportou os testes manuais dos fluxos principais, mas não concluiu integralmente todos os casos do roteiro de regressão.
+- O registro “Palete de Plástico (inativo — teste)” é fictício, sem estoque e sem preço, incluído somente para completar a massa acadêmica. A S Ferraretto comercializa apenas os três paletes de madeira ativos.
+- A entrega foi documentada e os artefatos de modelagem/evidência foram integrados. O relatório final em PDF deve ser enviado no Teams junto do script SQL completo e do dump, conforme o guia do professor.
 
 ## 9. Referências internas do projeto
 
