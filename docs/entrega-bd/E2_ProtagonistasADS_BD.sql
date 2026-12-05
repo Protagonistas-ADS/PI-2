@@ -2,14 +2,15 @@
 -- ENTREGA E2 - BANCO DE DADOS I
 -- Projeto Integrador II - S Ferraretto
 -- Grupo: Protagonistas ADS
+-- Atualizado em 05/12/2026
 --
 -- Arquivo consolidado com DDL + DML + DQL.
 -- Execute em uma instância MySQL/MariaDB de TESTE.
--- ATENÇÃO: o bloco DDL cria o banco PI2 e as tabelas;
--- o bloco DML insere dados fictícios de demonstração;
--- o bloco DQL executa sete consultas de leitura.
--- Este arquivo recria a estrutura, não deve ser executado sobre
--- um banco com dados que precisem ser preservados.
+-- ATENÇÃO: o DDL cria o banco PI2 e as tabelas;
+-- o DML insere dados fictícios de demonstração;
+-- o DQL executa consultas de leitura.
+-- Este arquivo recria a estrutura. Não execute sobre um banco
+-- com dados que precisem ser preservados.
 -- =====================================================================
 
 -- ====================== DDL - ESTRUTURA ======================
