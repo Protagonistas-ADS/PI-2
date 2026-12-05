@@ -1115,6 +1115,7 @@ flowchart LR
 |-----------|--------------|
 | [🗄️ Modelo do banco](docs/diagramas.md#1-modelo-do-banco-mer--modelo-lógico) | Tabelas, colunas, chaves e relacionamentos do banco atual |
 | [📚 Documentação de Banco de Dados I](docs/banco-de-dados-I.md) | Escopo, dicionário de dados e análise preliminar de normalização |
+| [🧰 Guia de exportação do dump](docs/guia-exportacao-dump-dbeaver.md) | Como gerar o dump completo no DBeaver e conferir o arquivo |
 | [🧭 Casos de uso](docs/diagramas.md#2-diagrama-de-casos-de-uso) | O que o visitante, o cliente e o administrador podem fazer |
 | [🧱 Classes](docs/diagramas.md#3-diagrama-de-classes) | Classes do domínio e como viram as camadas do back-end |
 | [🔁 Ciclo do pedido](docs/diagramas.md#4-ciclo-de-vida-do-pedido) | Os status e o que cada mudança faz no estoque e nas vendas |
@@ -1378,6 +1379,7 @@ PI-2/
 │   ├── referencias/
 │   │   └── catalogo-paletes.xlsx  # informações comerciais e técnicas dos produtos
 │   ├── banco-de-dados-I.md
+│   ├── guia-exportacao-dump-dbeaver.md
 │   ├── diagramas.md
 │   ├── roteiro-de-teste.md
 │   └── prints/                    # capturas de tela (atualização visual pendente)
