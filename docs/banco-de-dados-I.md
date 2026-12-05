@@ -277,7 +277,7 @@ Contagem dos comandos INSERT do seed.sql consultado em 03/12/2026:
 | Tabela | Registros no seed |
 |---|---:|
 | usuario | 8 |
-| produto | 4 |
+| produto | 5 |
 | pedido | 15 |
 | pedido_item | 19 |
 | venda | 6 |
@@ -285,7 +285,7 @@ Contagem dos comandos INSERT do seed.sql consultado em 03/12/2026:
 | nota_item | 10 |
 | movimentacao_estoque | 24 |
 
-O guia solicita no mínimo cinco registros por tabela principal. A tabela produto possui quatro registros no seed atual (três ativos e um inativo), portanto precisa de avaliação. Não se deve inventar um produto comercial para completar a quantidade: a equipe deve confirmar com a empresa se há outro produto real que possa ser utilizado nos dados de demonstração ou perguntar ao professor como tratar a exceção.
+O guia solicita no mínimo cinco registros por tabela principal. O seed foi complementado com um quinto registro: “Palete de Plástico (inativo — teste)”, marcado como inativo, sem estoque e com preço zero. Esse registro é explicitamente fictício e não representa um produto comercial da S Ferraretto, que comercializa somente os três paletes de madeira ativos. Ele existe apenas como dado de teste acadêmico; caso o professor exija que todos os registros representem itens reais do negócio, essa exceção deve ser informada.
 
 Os usuários e empresas cadastrados no seed são fictícios e destinados exclusivamente a testes. Os produtos ativos e os preços de demonstração devem ser conferidos com os dados comerciais vigentes antes da entrega.
 
