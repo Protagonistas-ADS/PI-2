@@ -330,9 +330,9 @@ O arquivo enviado para revisão foi inspecionado estaticamente e contém:
 - As mesmas quantidades de registros listadas na tabela da seção 7.
 - Tabelas InnoDB e chaves estrangeiras.
 
-**Compatibilidade:** o cabeçalho identifica MariaDB 12.3.4 e as tabelas utilizam a collation `utf8mb4_uca1400_ai_ci`. Essa collation é específica da família MariaDB; portanto, o dump deve ser tratado como exportação MariaDB e não como dump MySQL universal. O arquivo ainda não foi restaurado em uma instância MySQL. Caso o professor exija MySQL estrito, será necessário gerar/adequar uma cópia compatível e validar a restauração em MySQL antes da entrega.
+**Compatibilidade:** o dump original identifica MariaDB 12.3.4 e utiliza a collation `utf8mb4_uca1400_ai_ci`, específica da família MariaDB. Foi gerada uma cópia adaptada chamada `E2_ProtagonistasADS_Dump_Compat_MySQL.sql`: as nove ocorrências da collation foram substituídas por `utf8mb4_unicode_ci`, suportada pelo MySQL 8 e pelo MariaDB, e as diretivas especiais exclusivas do MariaDB foram removidas. Os dados e as oito definições de tabela foram preservados. A collation substituta utiliza regras de comparação/ordenação diferentes das regras UCA 14 do dump original, mas não altera o texto armazenado.
 
-A inspeção do arquivo não substitui um teste de restauração. O dump só deve ser considerado validado integralmente depois de importado em um banco vazio e conferido com as oito tabelas e os dados esperados.
+A cópia adaptada foi validada estaticamente: contém oito CREATE TABLE, oito blocos INSERT e as mesmas quantidades de registros do seed. **Ainda não foi restaurada em uma instância MySQL**, portanto é uma cópia preparada para ampliar a compatibilidade, não uma restauração MySQL certificada. A equipe pode continuar utilizando Fedora e MariaDB; não é necessário instalar MySQL para gerar ou guardar essa cópia.
 
 ## 8. Pendências para concluir a entrega
 
@@ -342,9 +342,9 @@ A inspeção do arquivo não substitui um teste de restauração. O dump só dev
 - Revisar com o grupo o quadro de 1FN, 2FN e 3FN por tabela (seção 6.6), confirmando as dependências funcionais e as chaves candidatas descritas.
 - Banco de teste recriado com schema.sql e seed.sql atualizados; a consulta 7 foi reexecutada e mostra cinco registros de produto, inclusive o novo produto inativo com saldo zero e diferença zero.
 - As sete capturas das consultas foram recebidas e conferidas; a captura 7 já mostra os cinco produtos. Ainda falta adicionar os arquivos de evidência ao repositório.
-- Dump MariaDB gerado e inspecionado; ainda falta testar a restauração. O arquivo usa a collation MariaDB `utf8mb4_uca1400_ai_ci`; gerar/validar uma cópia MySQL se o professor exigir MySQL estrito.
+- Dump original MariaDB e cópia adaptada para MySQL preparados. Falta testar a restauração da cópia em MySQL apenas se esse teste for exigido pelo professor; a equipe não precisa instalar MySQL no Fedora para continuar o desenvolvimento.
 - Os builds do back-end (`npm run build`) e do front-end (`npm run build`) foram executados pela equipe em 05/12/2026, sem erros reportados.
-- Os testes de regressão do roteiro de teste ainda não foram concluídos.
+- A equipe informou que executou os fluxos principais do sistema (catálogo, movimentação/estoque, pedidos, vendas e notas) sem identificar falhas. Isso é uma validação manual dos fluxos informados, não substitui a execução integral de todos os casos do roteiro de regressão.
 - Consolidar este documento, os diagramas, o dicionário, a normalização e as evidências no PDF final da disciplina.
 
 ## 9. Referências internas do projeto
