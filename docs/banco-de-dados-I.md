@@ -1,6 +1,6 @@
 # Banco de Dados I — Documentação do PI-2
 
-> **Versão de trabalho para revisão acadêmica — 03/12/2026.** Este documento organiza a documentação do banco da S Ferraretto para a disciplina Banco de Dados I. A análise de normalização é preliminar e sinaliza decisões que precisam ser validadas antes de alterar o banco físico.
+> **Versão de trabalho para revisão acadêmica — 05/12/2026.** Este documento organiza a documentação do banco da S Ferraretto para a disciplina Banco de Dados I. A análise de normalização é preliminar e sinaliza decisões que precisam ser validadas antes de alterar o banco físico.
 
 ## 1. Identificação do projeto
 
@@ -61,14 +61,14 @@ A aplicação registra venda e nota demonstrativa após a entrega do pedido. Iss
 | docs/entrega-bd/E2_ProtagonistasADS_BD.sql | Arquivo consolidado com DDL + DML + DQL | Presente no repositório; precisa de execução final no banco de teste |
 | docs/guia-exportacao-dump-dbeaver.md | Passos para gerar o dump nativo | Presente no repositório |
 | docs/diagramas.md | Diagramas Mermaid e descrição do modelo atual | Presente no repositório |
-| palletC_FINAL.brM3 | Modelo conceitual editável do grupo | Recebido; deve ser versionado em docs/referencias/modelos-brmodelo/ |
-| palletL_FINAL.brM3 | Modelo lógico-relacional editável do grupo | Recebido; deve ser versionado em docs/referencias/modelos-brmodelo/ |
-| MER-Conceitual.pdf | Exportação do modelo conceitual pelo brModelo 3 | Exportar e salvar junto do arquivo .brM3 |
-| Modelo-Logico.pdf | Exportação do modelo lógico pelo brModelo 3 | Exportar e salvar junto do arquivo .brM3 |
+| palletC_FINAL.brM3 | Modelo conceitual editável do grupo | Recebido; manter em docs/referencias/modelos-brmodelo/ |
+| palletL_FINAL.brM3 | Modelo lógico-relacional editável do grupo | Recebido com os atributos derivados removidos; manter em docs/referencias/modelos-brmodelo/ |
+| MER-Conceitual.pdf | Exportação do modelo conceitual pelo brModelo 3 | PDF recebido e conferido visualmente; manter junto do arquivo .brM3 |
+| Modelo-Logico.pdf | Exportação do modelo lógico pelo brModelo 3 | PDF recebido e conferido visualmente; manter junto do arquivo .brM3 |
 | Capturas das consultas | Evidências dos sete SELECTs executados no DBeaver | Recebidas; organizar em docs/prints/banco-de-dados/ |
 | E2_GrupoX_BD_Dump.sql | Dump nativo com estrutura e dados | Gerar pelo DBeaver; enviar no Teams e guardar uma cópia da entrega |
 
-Os arquivos .brM3 são os artefatos editáveis do brModelo 3 fornecidos pelo grupo. Para versionamento, guardar os dois arquivos editáveis e os PDFs exportados na pasta `docs/referencias/modelos-brmodelo/`, com os nomes `MER-Conceitual.pdf` e `Modelo-Logico.pdf`. As capturas de tela dos diagramas ajudam na revisão, mas não substituem os arquivos editáveis nem o PDF exportado pelo programa. As sete capturas de resultados DQL recebidas devem ser organizadas em `docs/prints/banco-de-dados/`.
+Os arquivos .brM3 são os artefatos editáveis do brModelo 3 fornecidos pelo grupo. Os dois PDFs foram exportados diretamente pelo programa e conferidos visualmente: cada um contém uma página, com o diagrama legível. Para versionamento, manter os dois arquivos editáveis e os PDFs na pasta `docs/referencias/modelos-brmodelo/`, com os nomes `MER-Conceitual.pdf` e `Modelo-Logico.pdf`. As capturas de resultados DQL recebidas devem ser organizadas em `docs/prints/banco-de-dados/`. A equipe decidiu não alterar o MER conceitual para marcar atributos derivados; o ajuste feito foi no modelo lógico, retirando os atributos que o guia manda excluir.
 
 ## 4. Modelo relacional implementado
 
@@ -241,7 +241,7 @@ Nas tabelas associativas pedido_item e nota_item, os identificadores substitutos
 
 A 3FN requer que os atributos não-chave dependam da chave, da chave inteira e de nada além da chave. O guia da disciplina também destaca que atributos derivados, como total de pedido, não devem ser armazenados como colunas do modelo lógico.
 
-**Distinção importante entre os modelos:** no MER conceitual, os atributos derivados devem ser identificados com a notação própria de atributo derivado do brModelo 3. Na passagem para o modelo lógico-relacional, esses atributos devem ser retirados das tabelas, conforme o checklist do professor. Portanto, os valores listados abaixo precisam ser revisados nos arquivos .brM3 e nos PDFs exportados: sinalizar como derivados no conceitual e não mantê-los como colunas do modelo lógico normalizado.
+**Distinção adotada pelo grupo:** o professor solicitou a retirada dos atributos derivados do modelo lógico-relacional. O grupo decidiu manter o MER conceitual como estava, sem acrescentar notação de atributo derivado, e retirar os campos calculáveis do modelo lógico. A tabela abaixo registra os campos retirados do modelo lógico entregue.
 
 | Tabela | Atributo a revisar | Motivo | Tratamento proposto para o modelo lógico |
 |---|---|---|---|
@@ -267,7 +267,7 @@ Atualmente:
 - O produto mantém quantidade_estoque, que é atualizada nas transações de estoque.
 - Consultas e telas utilizam esses valores armazenados.
 
-**Decisão adotada para preservar o sistema nesta etapa:** o modelo lógico acadêmico deverá excluir os atributos derivados listados na seção 6.3; no MER conceitual, eles devem ser identificados com a notação de atributo derivado. O banco físico atual, porém, mantém esses campos como valores operacionais redundantes, atualizados pelo back-end durante as operações.
+**Decisão adotada para preservar o sistema nesta etapa:** o modelo lógico acadêmico exclui os atributos derivados listados na seção 6.3, conforme a interpretação adotada pelo grupo para o guia do professor. O MER conceitual foi mantido sem alterações. O banco físico atual, porém, mantém esses campos como valores operacionais redundantes, atualizados pelo back-end durante as operações.
 
 Essa separação precisa ser apresentada com transparência: a avaliação de 3FN do modelo lógico não significa que o DDL físico atual seja uma implementação estritamente normalizada. O DDL atual contém uma desnormalização controlada para preservar os fluxos e as consultas já implementados. Remover as colunas fisicamente exigiria adaptar services, repositories, tipos e telas, além de executar os testes de regressão de pedidos, estoque, vendas e notas.
 
@@ -277,7 +277,28 @@ Essa separação precisa ser apresentada com transparência: a avaliação de 3F
 
 A estrutura apresenta separação adequada de entidades e utiliza tabelas associativas para os relacionamentos N:N. As tabelas também possuem identificadores simples e relações explícitas por chaves estrangeiras.
 
-Os campos subtotal, valor_total e quantidade_estoque serão tratados como derivados no MER e removidos do modelo lógico-relacional acadêmico. No banco físico atual, permanecem como redundância operacional documentada. Portanto, o modelo lógico pode ser apresentado como normalizado após a revisão dos arquivos do brModelo, mas não devemos afirmar que o DDL físico atual está estritamente em 3FN.
+Os campos subtotal, valor_total e quantidade_estoque foram retirados do modelo lógico-relacional acadêmico. No banco físico atual, permanecem como redundância operacional documentada. Portanto, o modelo lógico apresentado exclui os atributos identificados como calculáveis, mas não devemos afirmar que o DDL físico atual está estritamente em 3FN.
+
+### 6.6 Quadro-resumo por tabela do modelo lógico
+
+O quadro considera o **modelo lógico-relacional revisado**, no qual os atributos calculáveis listados na seção 6.3 já foram retirados. A avaliação da 3FN é separada da implementação física atual, que mantém redundâncias operacionais.
+
+| Tabela | 1FN | 2FN | 3FN | Justificativa resumida |
+|---|---|---|---|---|
+| usuario | Atende | Atende | Atende | Cada coluna armazena um valor atômico; a chave primária é simples; os dados descritivos dependem diretamente do id do usuário. O email também é uma chave candidata simples e única. |
+| produto | Atende | Atende | Atende no modelo lógico | Os dados do produto são atômicos; a chave primária é simples; nome, descrição, preço, imagem e indicador ativo descrevem diretamente o produto. quantidade_estoque foi excluído do modelo lógico por ser calculável pelo histórico de movimentações. |
+| pedido | Atende | Atende | Atende | Status, datas, observação e cliente são dados do pedido e dependem diretamente de seu identificador. Dados do cliente não são duplicados na tabela. |
+| pedido_item | Atende | Atende | Atende no modelo lógico | Cada registro representa um item; a chave primária é simples; quantidade e preço histórico descrevem o item identificado. subtotal foi excluído por ser quantidade × preço_unitario. |
+| venda | Atende | Atende | Atende no modelo lógico | Cada venda possui identificador próprio e pedido_id único; data_venda e pedido_id dependem da venda. valor_total foi excluído por ser obtido pela soma dos itens do pedido. |
+| nota | Atende | Atende | Atende no modelo lógico | Os dados identificam um registro de nota demonstrativa; id e numero são chaves candidatas simples; os demais atributos descrevem esse registro. valor_total foi excluído por ser calculado a partir de nota_item. |
+| nota_item | Atende | Atende | Atende no modelo lógico | Cada registro representa um item de nota; quantidade e preço histórico descrevem o item. subtotal foi excluído por ser quantidade × preço_unitario. |
+| movimentacao_estoque | Atende | Atende | Atende | Cada linha registra um evento individual; a chave primária é simples; produto, pedido de origem, responsável, tipo, quantidade, motivo e data descrevem diretamente a movimentação. |
+
+**Critério da 2FN:** as tabelas utilizam chaves primárias simples (`id`), portanto não há dependência parcial de parte de uma chave primária composta. As chaves alternativas atualmente declaradas também são simples (`usuario.email`, `venda.pedido_id` e `nota.numero`).
+
+**Critério da 3FN:** após a retirada dos atributos calculáveis do modelo lógico, os demais atributos não-chave descrevem diretamente a entidade identificada pela chave. Os relacionamentos com outras entidades são representados por FKs, sem copiar para a tabela atributos descritivos dessas entidades.
+
+Este quadro registra a análise adotada para a entrega. A conclusão depende da manutenção das regras de negócio e das chaves declaradas nos modelos.
 
 ## 7. Dados de teste existentes
 
@@ -298,16 +319,32 @@ O guia solicita no mínimo cinco registros por tabela principal. O seed foi comp
 
 Os usuários e empresas cadastrados no seed são fictícios e destinados exclusivamente a testes. Os produtos ativos e os preços de demonstração devem ser conferidos com os dados comerciais vigentes antes da entrega.
 
+### 7.1 Dump gerado e inspeção
+
+Em 05/12/2026, a equipe recriou o banco de teste executando `schema.sql` e `seed.sql` no Fedora com MariaDB e gerou `E2_ProtagonistasADS_Dump.sql` pelo cliente nativo MariaDB.
+
+O arquivo enviado para revisão foi inspecionado estaticamente e contém:
+- Criação do banco `PI2`.
+- DDL das oito tabelas.
+- INSERTs nas oito tabelas.
+- As mesmas quantidades de registros listadas na tabela da seção 7.
+- Tabelas InnoDB e chaves estrangeiras.
+
+**Compatibilidade:** o dump original identifica MariaDB 12.3.4 e utiliza a collation `utf8mb4_uca1400_ai_ci`, específica da família MariaDB. Foi gerada uma cópia adaptada chamada `E2_ProtagonistasADS_Dump_Compat_MySQL.sql`: as nove ocorrências da collation foram substituídas por `utf8mb4_unicode_ci`, suportada pelo MySQL 8 e pelo MariaDB, e as diretivas especiais exclusivas do MariaDB foram removidas. Os dados e as oito definições de tabela foram preservados. A collation substituta utiliza regras de comparação/ordenação diferentes das regras UCA 14 do dump original, mas não altera o texto armazenado.
+
+A cópia adaptada foi validada estaticamente: contém oito CREATE TABLE, oito blocos INSERT e as mesmas quantidades de registros do seed. **Ainda não foi restaurada em uma instância MySQL**, portanto é uma cópia preparada para ampliar a compatibilidade, não uma restauração MySQL certificada. A equipe pode continuar utilizando Fedora e MariaDB; não é necessário instalar MySQL para gerar ou guardar essa cópia.
+
 ## 8. Pendências para concluir a entrega
 
-- Ajustar o arquivo palletC_FINAL.brM3: identificar os atributos derivados com a notação própria do MER conceitual.
-- Ajustar o arquivo palletL_FINAL.brM3: retirar subtotal, valor_total e quantidade_estoque do modelo lógico-relacional acadêmico.
-- Exportar os dois PDFs diretamente pelo brModelo 3 e salvar os PDFs e os arquivos .brM3 em docs/referencias/modelos-brmodelo/.
-- Completar a justificativa de 1FN, 2FN e 3FN de cada uma das oito tabelas com base no modelo lógico revisado.
-- Recriar o banco de teste com o seed atualizado (agora são cinco registros em produto) e reexecutar pelo menos a consulta 7, que deve exibir também o novo produto com saldo zero e diferença zero.
-- Organizar as sete capturas já feitas em docs/prints/banco-de-dados/; substituir a captura 7 após reexecutar a conciliação do estoque.
-- Exportar o dump completo usando o guia docs/guia-exportacao-dump-dbeaver.md; o guia do professor cita especificamente o MySQL Workbench, então confirmar se o DBeaver é aceito como alternativa.
-- Executar os testes de regressão do roteiro de teste e os builds do back-end e do front-end.
+- Incluir os dois arquivos .brM3 e os dois PDFs recebidos na pasta docs/referencias/modelos-brmodelo/ do repositório.
+- Preservar o MER conceitual sem alterações, conforme decisão do grupo.
+- Preservar a versão revisada do modelo lógico, que já retira os campos calculáveis identificados na seção 6.3.
+- Revisar com o grupo o quadro de 1FN, 2FN e 3FN por tabela (seção 6.6), confirmando as dependências funcionais e as chaves candidatas descritas.
+- Banco de teste recriado com schema.sql e seed.sql atualizados; a consulta 7 foi reexecutada e mostra cinco registros de produto, inclusive o novo produto inativo com saldo zero e diferença zero.
+- As sete capturas das consultas foram recebidas e conferidas; a captura 7 já mostra os cinco produtos. Ainda falta adicionar os arquivos de evidência ao repositório.
+- Dump original MariaDB e cópia adaptada para MySQL preparados. Falta testar a restauração da cópia em MySQL apenas se esse teste for exigido pelo professor; a equipe não precisa instalar MySQL no Fedora para continuar o desenvolvimento.
+- Os builds do back-end (`npm run build`) e do front-end (`npm run build`) foram executados pela equipe em 05/12/2026, sem erros reportados.
+- A equipe informou que executou os fluxos principais do sistema (catálogo, movimentação/estoque, pedidos, vendas e notas) sem identificar falhas. Isso é uma validação manual dos fluxos informados, não substitui a execução integral de todos os casos do roteiro de regressão.
 - Consolidar este documento, os diagramas, o dicionário, a normalização e as evidências no PDF final da disciplina.
 
 ## 9. Referências internas do projeto

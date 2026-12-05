@@ -142,7 +142,7 @@ Entregar um sistema **profissional, confiável e fácil de usar** que:
 | 🔌 Rotas da API | 🖥️ Telas | 🗄️ Tabelas | 🔀 Pull Requests | 🧾 Commits | 🪜 Etapas da reforma | 🧪 Passos no roteiro de teste |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 <!-- METRICAS-AUTOMATICAS:INICIO -->
-| **29** | **15** | **8** | **58** | **272** | **12** | **~60** |
+| **29** | **15** | **8** | **58** | **278** | **12** | **~60** |
 <!-- METRICAS-AUTOMATICAS:FIM -->
 <sub>Commits na branch principal, excluindo as atualizações automáticas desta tabela. Pull Requests abertos e fechados.</sub>
 
@@ -1114,7 +1114,7 @@ flowchart LR
 | Documento | O que mostra |
 |-----------|--------------|
 | [🗄️ Modelo do banco](docs/diagramas.md#1-modelo-do-banco-mer--modelo-lógico) | Tabelas, colunas, chaves e relacionamentos do banco atual |
-| [📚 Documentação de Banco de Dados I](docs/banco-de-dados-I.md) | Escopo, dicionário de dados e análise preliminar de normalização |
+| [📚 Documentação de Banco de Dados I](docs/banco-de-dados-I.md) | Escopo, dicionário de dados e análise de 1FN, 2FN e 3FN por tabela |
 | [🧰 Guia de exportação do dump](docs/guia-exportacao-dump-dbeaver.md) | Como gerar o dump completo no DBeaver e conferir o arquivo |
 | [📦 SQL consolidado da E2](docs/entrega-bd/E2_ProtagonistasADS_BD.sql) | Script único com DDL, DML e DQL da atividade |
 | [🧭 Casos de uso](docs/diagramas.md#2-diagrama-de-casos-de-uso) | O que o visitante, o cliente e o administrador podem fazer |
