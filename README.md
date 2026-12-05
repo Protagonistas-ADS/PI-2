@@ -627,7 +627,7 @@ erDiagram
 | Dado | Quantidade | Detalhe |
 |------|:----------:|---------|
 | Usuários | 8 | 1 admin + 7 clientes fictícios (empresas e pessoas, com e-mails gmail, hotmail, outlook, yahoo e `.com.br`) |
-| Produtos | 4 registros | 3 ativos no catálogo: Palete Cavinha (R$ 42), Palete Euro (EPAL) (R$ 48) e Palete PBR (R$ 65). O quarto registro está inativo e preserva relacionamentos históricos de demonstração. |
+| Produtos | 5 registros | 3 ativos no catálogo: Palete Cavinha (R$ 42), Palete Euro (EPAL) (R$ 48) e Palete PBR (R$ 65). Um registro inativo preserva relacionamentos históricos; o Palete de Plástico é fictício, inativo e existe apenas como dado de teste acadêmico. |
 | Pedidos | 15 | Todos os status: 3 pendentes, 2 confirmados, 2 prontos, 6 entregues, 2 cancelados |
 | Vendas | 6 | Todas possuem uma nota demonstrativa emitida |
 | Notas | 7 | 6 emitidas e 1 cancelada, mantida como histórico; documentos com numeração `NF-DEMO-` |
@@ -1192,7 +1192,7 @@ Scripts em `backend/src/database/`:
 | Arquivo | O que faz | Quando rodar |
 |---------|-----------|:------------:|
 | `schema.sql` | Cria o banco `PI2` e as tabelas | ✅ Sempre |
-| `seed.sql` | Dados de demonstração (8 usuários, 4 registros de produtos — 3 ativos e 1 inativo —, 15 pedidos, 6 vendas, 5 notas, 24 movimentações) | ✅ Recomendado |
+| `seed.sql` | Dados de demonstração (8 usuários, 5 registros de produtos — 3 ativos e 2 inativos —, 15 pedidos, 6 vendas, 7 notas, 24 movimentações) | ✅ Recomendado |
 | `consultas.sql` | Sete consultas DQL de leitura para a atividade de Banco de Dados I | Depois do schema e do seed |
 | `migracao-*.sql` (9 arquivos) | Atualizações incrementais para bancos já criados, sem apagar dados; inclui a migração das especificações técnicas dos paletes | Conforme a migração |
 
