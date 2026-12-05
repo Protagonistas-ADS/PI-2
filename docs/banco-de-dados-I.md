@@ -319,6 +319,21 @@ O guia solicita no mínimo cinco registros por tabela principal. O seed foi comp
 
 Os usuários e empresas cadastrados no seed são fictícios e destinados exclusivamente a testes. Os produtos ativos e os preços de demonstração devem ser conferidos com os dados comerciais vigentes antes da entrega.
 
+### 7.1 Dump gerado e inspeção
+
+Em 05/12/2026, a equipe recriou o banco de teste executando `schema.sql` e `seed.sql` no Fedora com MariaDB e gerou `E2_ProtagonistasADS_Dump.sql` pelo cliente nativo MariaDB.
+
+O arquivo enviado para revisão foi inspecionado estaticamente e contém:
+- Criação do banco `PI2`.
+- DDL das oito tabelas.
+- INSERTs nas oito tabelas.
+- As mesmas quantidades de registros listadas na tabela da seção 7.
+- Tabelas InnoDB e chaves estrangeiras.
+
+**Compatibilidade:** o cabeçalho identifica MariaDB 12.3.4 e as tabelas utilizam a collation `utf8mb4_uca1400_ai_ci`. Essa collation é específica da família MariaDB; portanto, o dump deve ser tratado como exportação MariaDB e não como dump MySQL universal. O arquivo ainda não foi restaurado em uma instância MySQL. Caso o professor exija MySQL estrito, será necessário gerar/adequar uma cópia compatível e validar a restauração em MySQL antes da entrega.
+
+A inspeção do arquivo não substitui um teste de restauração. O dump só deve ser considerado validado integralmente depois de importado em um banco vazio e conferido com as oito tabelas e os dados esperados.
+
 ## 8. Pendências para concluir a entrega
 
 - Incluir os dois arquivos .brM3 e os dois PDFs recebidos na pasta docs/referencias/modelos-brmodelo/ do repositório.
@@ -326,9 +341,10 @@ Os usuários e empresas cadastrados no seed são fictícios e destinados exclusi
 - Preservar a versão revisada do modelo lógico, que já retira os campos calculáveis identificados na seção 6.3.
 - Revisar com o grupo o quadro de 1FN, 2FN e 3FN por tabela (seção 6.6), confirmando as dependências funcionais e as chaves candidatas descritas.
 - Banco de teste recriado com schema.sql e seed.sql atualizados; a consulta 7 foi reexecutada e mostra cinco registros de produto, inclusive o novo produto inativo com saldo zero e diferença zero.
-- As sete capturas das consultas foram recebidas; a captura 7 já é a versão atualizada com cinco produtos. Os arquivos foram organizados em um pacote ZIP com os caminhos finais, aguardando extração no clone local e commit no repositório.
-- Dump completo informado como gerado pelo terminal com o cliente MariaDB no Fedora. Ainda falta anexar/conferir o arquivo e testar a restauração. O guia do professor cita MySQL/Workbench; se a avaliação exigir MySQL estrito, confirmar a aceitação do MariaDB ou restaurar o dump em uma instância MySQL.
-- Executar os testes de regressão do roteiro de teste e os builds do back-end e do front-end (ainda pendentes).
+- As sete capturas das consultas foram recebidas e conferidas; a captura 7 já mostra os cinco produtos. Ainda falta adicionar os arquivos de evidência ao repositório.
+- Dump MariaDB gerado e inspecionado; ainda falta testar a restauração. O arquivo usa a collation MariaDB `utf8mb4_uca1400_ai_ci`; gerar/validar uma cópia MySQL se o professor exigir MySQL estrito.
+- Os builds do back-end (`npm run build`) e do front-end (`npm run build`) foram executados pela equipe em 05/12/2026, sem erros reportados.
+- Os testes de regressão do roteiro de teste ainda não foram concluídos.
 - Consolidar este documento, os diagramas, o dicionário, a normalização e as evidências no PDF final da disciplina.
 
 ## 9. Referências internas do projeto
