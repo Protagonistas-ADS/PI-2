@@ -1,6 +1,6 @@
 # Banco de Dados I — Documentação do PI-2
 
-> **Versão de trabalho para revisão acadêmica — 03/12/2026.** Este documento organiza a documentação do banco da S Ferraretto para a disciplina Banco de Dados I. A análise de normalização é preliminar e sinaliza decisões que precisam ser validadas antes de alterar o banco físico.
+> **Versão de trabalho para revisão acadêmica — 05/12/2026.** Este documento organiza a documentação do banco da S Ferraretto para a disciplina Banco de Dados I. A análise de normalização é preliminar e sinaliza decisões que precisam ser validadas antes de alterar o banco físico.
 
 ## 1. Identificação do projeto
 
@@ -61,14 +61,14 @@ A aplicação registra venda e nota demonstrativa após a entrega do pedido. Iss
 | docs/entrega-bd/E2_ProtagonistasADS_BD.sql | Arquivo consolidado com DDL + DML + DQL | Presente no repositório; precisa de execução final no banco de teste |
 | docs/guia-exportacao-dump-dbeaver.md | Passos para gerar o dump nativo | Presente no repositório |
 | docs/diagramas.md | Diagramas Mermaid e descrição do modelo atual | Presente no repositório |
-| palletC_FINAL.brM3 | Modelo conceitual editável do grupo | Recebido; deve ser versionado em docs/referencias/modelos-brmodelo/ |
-| palletL_FINAL.brM3 | Modelo lógico-relacional editável do grupo | Recebido; deve ser versionado em docs/referencias/modelos-brmodelo/ |
-| MER-Conceitual.pdf | Exportação do modelo conceitual pelo brModelo 3 | Exportar e salvar junto do arquivo .brM3 |
-| Modelo-Logico.pdf | Exportação do modelo lógico pelo brModelo 3 | Exportar e salvar junto do arquivo .brM3 |
+| palletC_FINAL.brM3 | Modelo conceitual editável do grupo | Recebido; manter em docs/referencias/modelos-brmodelo/ |
+| palletL_FINAL.brM3 | Modelo lógico-relacional editável do grupo | Recebido com os atributos derivados removidos; manter em docs/referencias/modelos-brmodelo/ |
+| MER-Conceitual.pdf | Exportação do modelo conceitual pelo brModelo 3 | PDF recebido e conferido visualmente; manter junto do arquivo .brM3 |
+| Modelo-Logico.pdf | Exportação do modelo lógico pelo brModelo 3 | PDF recebido e conferido visualmente; manter junto do arquivo .brM3 |
 | Capturas das consultas | Evidências dos sete SELECTs executados no DBeaver | Recebidas; organizar em docs/prints/banco-de-dados/ |
 | E2_GrupoX_BD_Dump.sql | Dump nativo com estrutura e dados | Gerar pelo DBeaver; enviar no Teams e guardar uma cópia da entrega |
 
-Os arquivos .brM3 são os artefatos editáveis do brModelo 3 fornecidos pelo grupo. Para versionamento, guardar os dois arquivos editáveis e os PDFs exportados na pasta `docs/referencias/modelos-brmodelo/`, com os nomes `MER-Conceitual.pdf` e `Modelo-Logico.pdf`. As capturas de tela dos diagramas ajudam na revisão, mas não substituem os arquivos editáveis nem o PDF exportado pelo programa. As sete capturas de resultados DQL recebidas devem ser organizadas em `docs/prints/banco-de-dados/`.
+Os arquivos .brM3 são os artefatos editáveis do brModelo 3 fornecidos pelo grupo. Os dois PDFs foram exportados diretamente pelo programa e conferidos visualmente: cada um contém uma página, com o diagrama legível. Para versionamento, manter os dois arquivos editáveis e os PDFs na pasta `docs/referencias/modelos-brmodelo/`, com os nomes `MER-Conceitual.pdf` e `Modelo-Logico.pdf`. As capturas de resultados DQL recebidas devem ser organizadas em `docs/prints/banco-de-dados/`. A equipe decidiu não alterar o MER conceitual para marcar atributos derivados; o ajuste feito foi no modelo lógico, retirando os atributos que o guia manda excluir.
 
 ## 4. Modelo relacional implementado
 
@@ -241,7 +241,7 @@ Nas tabelas associativas pedido_item e nota_item, os identificadores substitutos
 
 A 3FN requer que os atributos não-chave dependam da chave, da chave inteira e de nada além da chave. O guia da disciplina também destaca que atributos derivados, como total de pedido, não devem ser armazenados como colunas do modelo lógico.
 
-**Distinção importante entre os modelos:** no MER conceitual, os atributos derivados devem ser identificados com a notação própria de atributo derivado do brModelo 3. Na passagem para o modelo lógico-relacional, esses atributos devem ser retirados das tabelas, conforme o checklist do professor. Portanto, os valores listados abaixo precisam ser revisados nos arquivos .brM3 e nos PDFs exportados: sinalizar como derivados no conceitual e não mantê-los como colunas do modelo lógico normalizado.
+**Distinção adotada pelo grupo:** o professor solicitou a retirada dos atributos derivados do modelo lógico-relacional. O grupo decidiu manter o MER conceitual como estava, sem acrescentar notação de atributo derivado, e retirar os campos calculáveis do modelo lógico. A tabela abaixo registra os campos retirados do modelo lógico entregue.
 
 | Tabela | Atributo a revisar | Motivo | Tratamento proposto para o modelo lógico |
 |---|---|---|---|
@@ -267,7 +267,7 @@ Atualmente:
 - O produto mantém quantidade_estoque, que é atualizada nas transações de estoque.
 - Consultas e telas utilizam esses valores armazenados.
 
-**Decisão adotada para preservar o sistema nesta etapa:** o modelo lógico acadêmico deverá excluir os atributos derivados listados na seção 6.3; no MER conceitual, eles devem ser identificados com a notação de atributo derivado. O banco físico atual, porém, mantém esses campos como valores operacionais redundantes, atualizados pelo back-end durante as operações.
+**Decisão adotada para preservar o sistema nesta etapa:** o modelo lógico acadêmico exclui os atributos derivados listados na seção 6.3, conforme a interpretação adotada pelo grupo para o guia do professor. O MER conceitual foi mantido sem alterações. O banco físico atual, porém, mantém esses campos como valores operacionais redundantes, atualizados pelo back-end durante as operações.
 
 Essa separação precisa ser apresentada com transparência: a avaliação de 3FN do modelo lógico não significa que o DDL físico atual seja uma implementação estritamente normalizada. O DDL atual contém uma desnormalização controlada para preservar os fluxos e as consultas já implementados. Remover as colunas fisicamente exigiria adaptar services, repositories, tipos e telas, além de executar os testes de regressão de pedidos, estoque, vendas e notas.
 
@@ -277,7 +277,7 @@ Essa separação precisa ser apresentada com transparência: a avaliação de 3F
 
 A estrutura apresenta separação adequada de entidades e utiliza tabelas associativas para os relacionamentos N:N. As tabelas também possuem identificadores simples e relações explícitas por chaves estrangeiras.
 
-Os campos subtotal, valor_total e quantidade_estoque serão tratados como derivados no MER e removidos do modelo lógico-relacional acadêmico. No banco físico atual, permanecem como redundância operacional documentada. Portanto, o modelo lógico pode ser apresentado como normalizado após a revisão dos arquivos do brModelo, mas não devemos afirmar que o DDL físico atual está estritamente em 3FN.
+Os campos subtotal, valor_total e quantidade_estoque foram retirados do modelo lógico-relacional acadêmico. No banco físico atual, permanecem como redundância operacional documentada. Portanto, o modelo lógico apresentado exclui os atributos identificados como calculáveis, mas não devemos afirmar que o DDL físico atual está estritamente em 3FN.
 
 ## 7. Dados de teste existentes
 
@@ -300,14 +300,14 @@ Os usuários e empresas cadastrados no seed são fictícios e destinados exclusi
 
 ## 8. Pendências para concluir a entrega
 
-- Ajustar o arquivo palletC_FINAL.brM3: identificar os atributos derivados com a notação própria do MER conceitual.
-- Ajustar o arquivo palletL_FINAL.brM3: retirar subtotal, valor_total e quantidade_estoque do modelo lógico-relacional acadêmico.
-- Exportar os dois PDFs diretamente pelo brModelo 3 e salvar os PDFs e os arquivos .brM3 em docs/referencias/modelos-brmodelo/.
+- Incluir os dois arquivos .brM3 e os dois PDFs recebidos na pasta docs/referencias/modelos-brmodelo/ do repositório.
+- Preservar o MER conceitual sem alterações, conforme decisão do grupo.
+- Preservar a versão revisada do modelo lógico, que já retira os campos calculáveis identificados na seção 6.3.
 - Completar a justificativa de 1FN, 2FN e 3FN de cada uma das oito tabelas com base no modelo lógico revisado.
-- Recriar o banco de teste com o seed atualizado (agora são cinco registros em produto) e reexecutar pelo menos a consulta 7, que deve exibir também o novo produto com saldo zero e diferença zero.
+- Banco de teste recriado com schema.sql e seed.sql atualizados; a consulta 7 foi reexecutada e mostra cinco registros de produto, inclusive o novo produto inativo com saldo zero e diferença zero.
 - Organizar as sete capturas já feitas em docs/prints/banco-de-dados/; substituir a captura 7 após reexecutar a conciliação do estoque.
-- Exportar o dump completo usando o guia docs/guia-exportacao-dump-dbeaver.md; o guia do professor cita especificamente o MySQL Workbench, então confirmar se o DBeaver é aceito como alternativa.
-- Executar os testes de regressão do roteiro de teste e os builds do back-end e do front-end.
+- Dump completo já gerado pelo terminal usando o cliente MariaDB no Fedora. Conferir o arquivo SQL exportado e confirmar se o professor aceita DBeaver/cliente MariaDB como alternativa ao MySQL Workbench indicado no guia.
+- Executar os testes de regressão do roteiro de teste e os builds do back-end e do front-end (ainda pendentes).
 - Consolidar este documento, os diagramas, o dicionário, a normalização e as evidências no PDF final da disciplina.
 
 ## 9. Referências internas do projeto
