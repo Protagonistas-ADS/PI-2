@@ -1,7 +1,7 @@
 -- =====================================================================
 -- ENTREGA E2 - BANCO DE DADOS I
 -- Projeto Integrador II - S Ferraretto
--- Grupo: Protagonistas ADS
+-- Grupo: Grupo 6
 -- Atualizado em 05/12/2026
 --
 -- Arquivo consolidado com DDL + DML + DQL.
