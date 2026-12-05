@@ -57,6 +57,9 @@ A aplicação registra venda e nota demonstrativa após a entrega do pedido. Iss
 |---|---|---|
 | backend/src/database/schema.sql | DDL do banco físico atual | Presente no repositório |
 | backend/src/database/seed.sql | Dados de demonstração | Presente no repositório |
+| backend/src/database/consultas.sql | Consultas DQL individuais | Presente no repositório |
+| docs/entrega-bd/E2_ProtagonistasADS_BD.sql | Arquivo consolidado com DDL + DML + DQL | Presente no repositório; precisa de execução final no banco de teste |
+| docs/guia-exportacao-dump-dbeaver.md | Passos para gerar o dump nativo | Presente no repositório |
 | docs/diagramas.md | Diagramas Mermaid e descrição do modelo atual | Presente no repositório |
 | palletC_FINAL.brM3 | Modelo conceitual editável do grupo | Recebido; deve ser versionado em docs/referencias/modelos-brmodelo/ |
 | palletL_FINAL.brM3 | Modelo lógico-relacional editável do grupo | Recebido; deve ser versionado em docs/referencias/modelos-brmodelo/ |
@@ -65,7 +68,7 @@ A aplicação registra venda e nota demonstrativa após a entrega do pedido. Iss
 | Capturas das consultas | Evidências dos sete SELECTs executados no DBeaver | Recebidas; organizar em docs/prints/banco-de-dados/ |
 | E2_GrupoX_BD_Dump.sql | Dump nativo com estrutura e dados | Gerar pelo DBeaver; enviar no Teams e guardar uma cópia da entrega |
 
-Os arquivos .brM3 são os artefatos editáveis do brModelo 3 fornecidos pelo grupo. Para a entrega acadêmica, também devem ser exportados os PDFs diretamente pelo brModelo 3. Capturas de tela dos diagramas ajudam na revisão, mas não substituem os arquivos editáveis nem o PDF exportado pelo programa.
+Os arquivos .brM3 são os artefatos editáveis do brModelo 3 fornecidos pelo grupo. Para versionamento, guardar os dois arquivos editáveis e os PDFs exportados na pasta `docs/referencias/modelos-brmodelo/`, com os nomes `MER-Conceitual.pdf` e `Modelo-Logico.pdf`. As capturas de tela dos diagramas ajudam na revisão, mas não substituem os arquivos editáveis nem o PDF exportado pelo programa. As sete capturas de resultados DQL recebidas devem ser organizadas em `docs/prints/banco-de-dados/`.
 
 ## 4. Modelo relacional implementado
 
@@ -312,6 +315,7 @@ Os usuários e empresas cadastrados no seed são fictícios e destinados exclusi
 - backend/src/database/schema.sql — definição do banco físico.
 - backend/src/database/seed.sql — dados de demonstração.
 - backend/src/database/consultas.sql — consultas DQL preparadas para a atividade.
+- docs/entrega-bd/E2_ProtagonistasADS_BD.sql — arquivo consolidado DDL + DML + DQL exigido para a E2.
 - docs/guia-exportacao-dump-dbeaver.md — procedimento de exportação do dump pelo DBeaver.
 - docs/diagramas.md — diagramas e relações descritas no repositório.
 - README.md — contexto do projeto, funcionalidades, tecnologias e instruções para execução.
