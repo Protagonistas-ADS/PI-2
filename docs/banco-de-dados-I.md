@@ -279,6 +279,27 @@ A estrutura apresenta separação adequada de entidades e utiliza tabelas associ
 
 Os campos subtotal, valor_total e quantidade_estoque foram retirados do modelo lógico-relacional acadêmico. No banco físico atual, permanecem como redundância operacional documentada. Portanto, o modelo lógico apresentado exclui os atributos identificados como calculáveis, mas não devemos afirmar que o DDL físico atual está estritamente em 3FN.
 
+### 6.6 Quadro-resumo por tabela do modelo lógico
+
+O quadro considera o **modelo lógico-relacional revisado**, no qual os atributos calculáveis listados na seção 6.3 já foram retirados. A avaliação da 3FN é separada da implementação física atual, que mantém redundâncias operacionais.
+
+| Tabela | 1FN | 2FN | 3FN | Justificativa resumida |
+|---|---|---|---|---|
+| usuario | Atende | Atende | Atende | Cada coluna armazena um valor atômico; a chave primária é simples; os dados descritivos dependem diretamente do id do usuário. O email também é uma chave candidata simples e única. |
+| produto | Atende | Atende | Atende no modelo lógico | Os dados do produto são atômicos; a chave primária é simples; nome, descrição, preço, imagem e indicador ativo descrevem diretamente o produto. quantidade_estoque foi excluído do modelo lógico por ser calculável pelo histórico de movimentações. |
+| pedido | Atende | Atende | Atende | Status, datas, observação e cliente são dados do pedido e dependem diretamente de seu identificador. Dados do cliente não são duplicados na tabela. |
+| pedido_item | Atende | Atende | Atende no modelo lógico | Cada registro representa um item; a chave primária é simples; quantidade e preço histórico descrevem o item identificado. subtotal foi excluído por ser quantidade × preço_unitario. |
+| venda | Atende | Atende | Atende no modelo lógico | Cada venda possui identificador próprio e pedido_id único; data_venda e pedido_id dependem da venda. valor_total foi excluído por ser obtido pela soma dos itens do pedido. |
+| nota | Atende | Atende | Atende no modelo lógico | Os dados identificam um registro de nota demonstrativa; id e numero são chaves candidatas simples; os demais atributos descrevem esse registro. valor_total foi excluído por ser calculado a partir de nota_item. |
+| nota_item | Atende | Atende | Atende no modelo lógico | Cada registro representa um item de nota; quantidade e preço histórico descrevem o item. subtotal foi excluído por ser quantidade × preço_unitario. |
+| movimentacao_estoque | Atende | Atende | Atende | Cada linha registra um evento individual; a chave primária é simples; produto, pedido de origem, responsável, tipo, quantidade, motivo e data descrevem diretamente a movimentação. |
+
+**Critério da 2FN:** as tabelas utilizam chaves primárias simples (`id`), portanto não há dependência parcial de parte de uma chave primária composta. As chaves alternativas atualmente declaradas também são simples (`usuario.email`, `venda.pedido_id` e `nota.numero`).
+
+**Critério da 3FN:** após a retirada dos atributos calculáveis do modelo lógico, os demais atributos não-chave descrevem diretamente a entidade identificada pela chave. Os relacionamentos com outras entidades são representados por FKs, sem copiar para a tabela atributos descritivos dessas entidades.
+
+Este quadro registra a análise adotada para a entrega. A conclusão depende da manutenção das regras de negócio e das chaves declaradas nos modelos.
+
 ## 7. Dados de teste existentes
 
 Contagem dos comandos INSERT do seed.sql consultado em 05/12/2026:
@@ -303,10 +324,10 @@ Os usuários e empresas cadastrados no seed são fictícios e destinados exclusi
 - Incluir os dois arquivos .brM3 e os dois PDFs recebidos na pasta docs/referencias/modelos-brmodelo/ do repositório.
 - Preservar o MER conceitual sem alterações, conforme decisão do grupo.
 - Preservar a versão revisada do modelo lógico, que já retira os campos calculáveis identificados na seção 6.3.
-- Completar a justificativa de 1FN, 2FN e 3FN de cada uma das oito tabelas com base no modelo lógico revisado.
+- Revisar com o grupo o quadro de 1FN, 2FN e 3FN por tabela (seção 6.6), confirmando as dependências funcionais e as chaves candidatas descritas.
 - Banco de teste recriado com schema.sql e seed.sql atualizados; a consulta 7 foi reexecutada e mostra cinco registros de produto, inclusive o novo produto inativo com saldo zero e diferença zero.
-- Organizar as sete capturas já feitas em docs/prints/banco-de-dados/; substituir a captura 7 após reexecutar a conciliação do estoque.
-- Dump completo já gerado pelo terminal usando o cliente MariaDB no Fedora. Conferir o arquivo SQL exportado e confirmar se o professor aceita DBeaver/cliente MariaDB como alternativa ao MySQL Workbench indicado no guia.
+- As sete capturas das consultas foram recebidas; a captura 7 já é a versão atualizada com cinco produtos. Os arquivos foram organizados em um pacote ZIP com os caminhos finais, aguardando extração no clone local e commit no repositório.
+- Dump completo informado como gerado pelo terminal com o cliente MariaDB no Fedora. Ainda falta anexar/conferir o arquivo e testar a restauração. O guia do professor cita MySQL/Workbench; se a avaliação exigir MySQL estrito, confirmar a aceitação do MariaDB ou restaurar o dump em uma instância MySQL.
 - Executar os testes de regressão do roteiro de teste e os builds do back-end e do front-end (ainda pendentes).
 - Consolidar este documento, os diagramas, o dicionário, a normalização e as evidências no PDF final da disciplina.
 
