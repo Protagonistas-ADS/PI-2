@@ -142,7 +142,7 @@ Entregar um sistema **profissional, confiável e fácil de usar** que:
 | 🔌 Rotas da API | 🖥️ Telas | 🗄️ Tabelas | 🔀 Pull Requests | 🧾 Commits | 🪜 Etapas da reforma | 🧪 Passos no roteiro de teste |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 <!-- METRICAS-AUTOMATICAS:INICIO -->
-| **29** | **15** | **8** | **59** | **287** | **12** | **~60** |
+| **29** | **15** | **8** | **59** | **288** | **12** | **~60** |
 <!-- METRICAS-AUTOMATICAS:FIM -->
 <sub>Commits na branch principal, excluindo as atualizações automáticas desta tabela. Pull Requests abertos e fechados.</sub>
 
