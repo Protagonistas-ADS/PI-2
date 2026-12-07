@@ -1,3 +1,7 @@
+> **ATUALIZAÇÃO — E1 / GRUPO 5 / 07-12-2026:** o conteúdo histórico abaixo registra uma fotografia da revisão anterior (E2, de 05/12/2026) e não deve ser usado como estado final da atividade E1. A documentação atual da E1 está em [Banco de Dados I — E1 Grupo 5](banco-de-dados-I-E1.md), com instruções em [docs/entrega-bd/E1_Grupo5_LEIA-ME.md](entrega-bd/E1_Grupo5_LEIA-ME.md). A E1 utiliza uma cópia normalizada e independente chamada `PI2_E1_GRUPO5`; o banco `PI2` e o schema da aplicação permanecem separados e inalterados. Os arquivos E2 e os antigos modelos/evidências são históricos.
+
+---
+
 # Banco de Dados I — Documentação do PI-2
 
 > **Versão consolidada para a E2 — 05/12/2026.** Este documento registra a modelagem, o dicionário, a análise de normalização, a implementação, as evidências e as limitações conhecidas da entrega de Banco de Dados I. A normalização em 3FN é avaliada para o modelo lógico revisado; a implementação física mantém alguns valores calculáveis por compatibilidade com a aplicação.
