@@ -1114,9 +1114,10 @@ flowchart LR
 | Documento | O que mostra |
 |-----------|--------------|
 | [🗄️ Modelo do banco](docs/diagramas.md#1-modelo-do-banco-mer--modelo-lógico) | Tabelas, colunas, chaves e relacionamentos do banco atual |
-| [📚 Documentação de Banco de Dados I](docs/banco-de-dados-I.md) | Escopo, dicionário de dados e análise de 1FN, 2FN e 3FN por tabela |
+| [📚 Documentação de Banco de Dados I — E1 Grupo 5](docs/banco-de-dados-I-E1.md) | Documentação atual da cópia normalizada `PI2_E1_GRUPO5`, com as sete consultas e validação dos atributos derivados |
+| [📚 Documentação histórica da E2](docs/banco-de-dados-I.md) | Registro da etapa anterior; não substitui a documentação E1 atual |
 | [🧰 Guia de exportação do dump](docs/guia-exportacao-dump-dbeaver.md) | Como gerar o dump completo no DBeaver e conferir o arquivo |
-| [📦 SQL consolidado da E2 — Grupo 6](docs/entrega-bd/E2_Grupo6_BD.sql) | Script único com DDL, DML e DQL da atividade acadêmica |
+| [📦 Arquivos da E1 — Grupo 5](docs/entrega-bd/README.md) | Consultas, verificação de derivados e distinção entre a entrega E1 atual e os SQLs históricos da E2 |
 | [🧭 Casos de uso](docs/diagramas.md#2-diagrama-de-casos-de-uso) | O que o visitante, o cliente e o administrador podem fazer |
 | [🧱 Classes](docs/diagramas.md#3-diagrama-de-classes) | Classes do domínio e como viram as camadas do back-end |
 | [🔁 Ciclo do pedido](docs/diagramas.md#4-ciclo-de-vida-do-pedido) | Os status e o que cada mudança faz no estoque e nas vendas |
