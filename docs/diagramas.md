@@ -1,3 +1,7 @@
+> **Nota sobre a atividade acadêmica E1:** os diagramas Mermaid desta página descrevem o banco operacional `PI2` usado pela aplicação do PI-2. Eles são documentação complementar do software, **não** substituem os modelos oficiais exigidos pelo professor. Para a E1 do Grupo 5, os modelos conceitual e lógico foram atualizados no brModelo 3.2.0; as fontes nativas `.brM3` e seus PDFs finais estão no pacote de entrega E1. A cópia normalizada da atividade é o schema separado `PI2_E1_GRUPO5`; não confunda esse modelo acadêmico com o schema operacional descrito abaixo.
+
+---
+
 # 📐 Diagramas do PI-2 (S Ferraretto)
 
 Diagramas da versão final do sistema, **sem cotação**. Foram escritos em [Mermaid](https://mermaid.js.org/), um formato de texto que o GitHub desenha sozinho. Assim eles ficam no mesmo repositório que o código e são atualizados no mesmo Pull Request.
