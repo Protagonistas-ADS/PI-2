@@ -71,3 +71,11 @@ As consultas cobrem: pedidos e clientes; itens de pedido com subtotal calculado;
 - A execução confirmada foi feita no MariaDB 12.3.4. O dump adaptado para MySQL foi inspecionado estaticamente, mas não foi restaurado em uma instância MySQL.
 - O banco operacional PI2 não foi refatorado para retirar colunas calculáveis, pois a aplicação depende delas. A base normalizada acadêmica é PI2_E1_GRUPO5.
 - As PDFs/DOCX e os arquivos binários finais dos modelos/evidências são distribuídos no pacote de entrega E1. Os modelos e capturas antigos ainda preservados em pastas históricas deste repositório não substituem os arquivos finais.
+
+## Arquivos versionados no repositório
+
+- [Orientações de execução da E1](entrega-bd/E1_Grupo5_LEIA-ME.md).
+- [Sete consultas DQL](entrega-bd/E1_Grupo5_Consultas.sql).
+- [Verificação da ausência dos atributos derivados](entrega-bd/E1_Grupo5_Verificar_Derivados.sql).
+- [Distinção entre os artefatos E1 e E2](entrega-bd/README.md).
+- Os arquivos binários finais (.brM3, PDFs e sete capturas DBeaver) acompanham o pacote final E1 entregue pelo grupo. As cópias anteriores que já estavam versionadas em `docs/referencias/modelos-brmodelo/` e `docs/prints/banco-de-dados/` estão identificadas como históricas nos respectivos README dessas pastas.
