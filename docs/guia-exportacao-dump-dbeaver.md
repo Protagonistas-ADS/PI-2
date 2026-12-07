@@ -1,3 +1,7 @@
+> **Procedimento específico da E1 — Grupo 5 (07/12/2026):** para gerar/validar o dump acadêmico, selecione o schema `PI2_E1_GRUPO5`, não o banco operacional `PI2`. O nome adotado no pacote é `E1_Grupo5_Dump_MariaDB.sql`. A cópia compatível com MySQL foi adaptada estaticamente e não foi restaurada em uma instância MySQL. O restante deste guia é genérico/histórico e deve ser interpretado com essa distinção.
+
+---
+
 # Exportar o dump do PI2 pelo DBeaver
 
 Este guia descreve como gerar o arquivo SQL completo exigido na atividade de Banco de Dados I, usando o DBeaver no Linux/Fedora.
