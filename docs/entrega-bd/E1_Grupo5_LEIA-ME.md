@@ -3,10 +3,10 @@
 ## Execução
 
 1. Utilize uma instância MariaDB de teste.
-2. Abra o script consolidado da entrega E1 no DBeaver e execute-o integralmente.
+2. Abra o arquivo consolidado `E1_Grupo5_BD.sql`, incluído no pacote final `E1_Grupo5_Entrega_Final.zip`, no DBeaver e execute-o integralmente. O script consolidado completo é distribuído no pacote, não no diretório histórico E2 do repositório.
 3. O script cria e seleciona PI2_E1_GRUPO5; ele não deve ser executado sobre o banco operacional PI2.
-4. As sete consultas DQL estão separadas no arquivo E1_Grupo5_Consultas.sql.
-5. Execute E1_Grupo5_Verificar_Derivados.sql. O resultado esperado é zero registros.
+4. As sete consultas DQL também estão versionadas em [E1_Grupo5_Consultas.sql](E1_Grupo5_Consultas.sql).
+5. Execute [E1_Grupo5_Verificar_Derivados.sql](E1_Grupo5_Verificar_Derivados.sql). O resultado esperado é zero registros.
 
 ## Campos derivados removidos
 
